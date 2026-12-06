@@ -8,13 +8,21 @@ To set it up, visit: [https://www.komuta.io/docs/mcp/mcp-setup](https://www.komu
 
 ## How Many Tools Are There?
 
-Komuta MCP offers **210 tools**, all listed below by category.
+Komuta MCP offers **318 tools**, all listed below by category.
 
 Not all of these tools are used at once. The assistant first works out which task your request belongs to (`komuta_select_workflow`) and then proceeds only with that task's tools.
 
+## What Changed in Version 0.3.0
+
+- **Payments and purchases are finished in the console.** The assistant no longer pays a statement from your wallet balance, buys the Always on add-on or turns on Doktor AI. It shows the price and terms and gives you the console page where you finish it yourself. `komuta_get_balance_payment_page`, `komuta_get_keep_awake_purchase_page` and `komuta_get_doctor_ai_subscription_page` replace `komuta_pay_statement_from_balance`, `komuta_purchase_service_keep_awake` and `komuta_start_service_doctor_ai_subscription`.
+- **Gateway test requests are split in two.** `komuta_send_gateway_read_request` sends GET, HEAD and OPTIONS requests. `komuta_send_gateway_test_request` now sends only POST, PUT, PATCH and DELETE requests, which really change data on your backend.
+- **No default service per working folder.** `komuta_get_local_service_context` and `komuta_set_local_service_context` are no longer offered at `https://mcp.komuta.io/mcp`.
+
+If your assistant still shows the old tool names, start a new conversation: a conversation keeps the tool list it started with.
+
 ---
 
-## Workflow & Onboarding Tools (6)
+## Workflow & Onboarding Tools (4)
 
 | Tool | Description |
 |---|---|
@@ -22,8 +30,6 @@ Not all of these tools are used at once. The assistant first works out which tas
 | `komuta_end_workflow` | Closes the active workflow when the task is finished or abandoned. |
 | `komuta_get_started` | Returns a guide for connecting Komuta MCP and the first steps. |
 | `komuta_list_organizations` | Lists the organizations the account belongs to and the one it is signed in to. |
-| `komuta_get_local_service_context` | Reads the default project/service saved for your working folder. |
-| `komuta_set_local_service_context` | Saves a default project/service pair for your working folder. |
 
 ## Project Tools (4)
 
@@ -34,7 +40,7 @@ Not all of these tools are used at once. The assistant first works out which tas
 | `komuta_create_project` | Creates a new project. |
 | `komuta_check_repo_connected` | Checks whether a repo is already connected to a project. |
 
-## Stack Tools (14)
+## Stack Tools (15)
 
 New services are published with a Stack: the `komuta.yaml` at the repo root is validated, a plan is created and applied with your approval. Details: [Stacks](stacks.md).
 
@@ -54,8 +60,9 @@ New services are published with a Stack: the `komuta.yaml` at the repo root is v
 | `komuta_resume_stack_run` | Retries only the failed steps of a partially failed run. |
 | `komuta_get_stack_drift` | Reports whether live resources still match what the Stack last applied. |
 | `komuta_export_stack` | Exports the active Stack as `komuta.yaml`. |
+| `komuta_delete_stack` | Deletes a Stack's record; the services, addons and domains it created keep running. |
 
-## Service Tools (16)
+## Service Tools (19)
 
 | Tool | Description |
 |---|---|
@@ -72,9 +79,12 @@ New services are published with a Stack: the `komuta.yaml` at the repo root is v
 | `komuta_get_pipeline_task_logs` | Returns the raw logs of a pipeline step. |
 | `komuta_trigger_pipeline` | Redeploys the service. |
 | `komuta_change_branch` | Changes the branch the service is connected to. |
+| `komuta_preview_service_source_change` | Shows what moving the service to a new repository address would do, without changing anything. |
+| `komuta_change_service_source` | Moves the services built from a repository to its new address, keeping their branches and settings. |
 | `komuta_set_service_replicas` | Changes the replica count while HPA is off. |
 | `komuta_start_service_maintenance` | Puts the service into maintenance; visitors see a maintenance page. |
 | `komuta_end_service_maintenance` | Turns maintenance off and starts the service again. |
+| `komuta_delete_service` | Permanently deletes a service, job or cron job; the addons it used are kept. |
 
 ## Rollout Tools (10)
 
@@ -102,14 +112,27 @@ New services are published with a Stack: the `komuta.yaml` at the repo root is v
 | `komuta_set_service_auto_sleep` | Turns automatic sleep on or off. |
 | `komuta_get_free_hours_usage` | Returns the organization's free hours usage this month. |
 | `komuta_get_service_keep_awake` | Returns the status of the service's Always on add-on. |
-| `komuta_purchase_service_keep_awake` | Buys the Always on add-on for the service. |
+| `komuta_get_keep_awake_purchase_page` | Shows the Always on add-on's price and terms and gives the console page where you buy it. |
 | `komuta_cancel_service_keep_awake` | Turns the Always on add-on off. |
 
-## Service Doctor Tools (8)
+## Service Doctor Tools (9)
 
 | Tool | Description |
 |---|---|
 | `komuta_assess_service` | Assesses the service with Service Doctor and produces recommendations. |
+| `komuta_get_service_doctor_report` | Returns the service's current Service Doctor report: verdict, findings, risks and coverage gaps. |
+| `komuta_get_service_deploy_check` | Returns Service Doctor's check before a deploy, as the console deploy dialog shows it. |
+| `komuta_verify_service_doctor_finding` | Checks whether a change you made yourself resolved a finding. |
+| `komuta_get_service_fleet_comparison` | Compares the service's last 7 days with anonymous figures from similar services. |
+| `komuta_get_project_service_doctor_overview` | Returns the health of every service in a project. |
+| `komuta_get_service_doctor_portfolio` | Returns the health of every organization the account is linked to. |
+| `komuta_get_service_doctor_badge` | Returns whether the service's README badge is on, with its markdown. |
+| `komuta_change_service_doctor_badge` | Turns the README badge on, replaces its link or turns it off. |
+
+## Service Doctor Recommendation Tools (7)
+
+| Tool | Description |
+|---|---|
 | `komuta_accept_critical_recommendation` | Accepts a recommendation. |
 | `komuta_defer_critical_recommendation` | Defers a recommendation until a chosen date. |
 | `komuta_dismiss_critical_recommendation` | Dismisses a recommendation. |
@@ -117,6 +140,39 @@ New services are published with a Stack: the `komuta.yaml` at the repo root is v
 | `komuta_approve_recommendation_action_plan` | Approves the prepared plan. |
 | `komuta_record_recommendation_applied` | Records a manually applied plan as completed. |
 | `komuta_verify_recommendation_action` | Verifies an applied recommendation by reassessing the service. |
+
+## One-Click Fix Tools (4)
+
+| Tool | Description |
+|---|---|
+| `komuta_list_service_doctor_fixes` | Lists the findings Komuta can fix itself and the fixes already applied. |
+| `komuta_preview_service_doctor_fix` | Shows what Komuta would change to fix one finding, without changing anything. |
+| `komuta_apply_service_doctor_fix` | Applies the previewed fix and starts a deploy. |
+| `komuta_verify_service_doctor_fix` | Checks whether an applied fix worked. |
+
+## Service Doctor Report Tools (8)
+
+| Tool | Description |
+|---|---|
+| `komuta_list_service_doctor_report_schedules` | Lists the organization's scheduled health reports. |
+| `komuta_create_service_doctor_report_schedule` | Creates a scheduled health report sent by email or to channels. |
+| `komuta_update_service_doctor_report_schedule` | Changes a scheduled report, for example to pause it or change its times. |
+| `komuta_delete_service_doctor_report_schedule` | Deletes a scheduled report. |
+| `komuta_send_service_doctor_report_now` | Sends a scheduled report now; the next delivery does not move. |
+| `komuta_preview_service_doctor_report_schedule` | Shows a preview of a report without sending it. |
+| `komuta_get_service_doctor_pilot_requests` | Shows whether the organization can ask to try white-label reports or the compliance evidence pack. |
+| `komuta_request_service_doctor_pilot` | Asks Komuta for a pilot of one of these features. |
+
+## Doktor AI Tools (6)
+
+| Tool | Description |
+|---|---|
+| `komuta_explain_service_doctor_findings` | Explains the likely root cause of the service's current findings. |
+| `komuta_draft_service_doctor_remediation` | Drafts configuration changes that would likely resolve one finding. |
+| `komuta_draft_service_doctor_postmortem` | Drafts a postmortem for a chosen time window. |
+| `komuta_get_service_doctor_ai_subscription` | Returns the organization's Doktor AI subscription, trial and price. |
+| `komuta_get_doctor_ai_subscription_page` | Shows Doktor AI's price and free trial and gives the console page where an organization admin turns it on. |
+| `komuta_cancel_service_doctor_ai_subscription` | Cancels the organization's Doktor AI add-on. |
 
 ## Dockerfile Tools (3)
 
@@ -218,11 +274,12 @@ New services are published with a Stack: the `komuta.yaml` at the repo root is v
 | `komuta_suspend_cronjob` | Stops scheduled runs. |
 | `komuta_resume_cronjob` | Resumes scheduled runs. |
 
-## Addon Tools (7)
+## Addon Tools (8)
 
 | Tool | Description |
 |---|---|
 | `komuta_create_database` | Creates a managed Postgres instance. |
+| `komuta_create_documentdb` | Creates a managed DocumentDB instance, a MongoDB-compatible database. |
 | `komuta_create_rabbitmq` | Creates a managed RabbitMQ instance. |
 | `komuta_create_valkey` | Creates a managed Valkey instance. |
 | `komuta_list_addons` | Lists managed addons. |
@@ -230,26 +287,26 @@ New services are published with a Stack: the `komuta.yaml` at the repo root is v
 | `komuta_get_addon_connection_info` | Returns addon connection details. |
 | `komuta_list_addon_plans` | Lists managed addon plans. |
 
-## Addon Lifecycle Tools (28)
+## Addon Lifecycle Tools (39)
 
-The same operations for Postgres, Valkey and RabbitMQ are done with separate tools.
+The same operations for Postgres, DocumentDB, Valkey and RabbitMQ are done with separate tools.
 
 | Tool | Description |
 |---|---|
-| `komuta_restart_postgres` / `_valkey` / `_rabbitmq` | Restarts the instance. |
-| `komuta_backup_postgres` / `_valkey` / `_rabbitmq` | Starts a backup. |
-| `komuta_schedule_deletion_postgres` / `_valkey` / `_rabbitmq` | Schedules the instance for deletion. |
-| `komuta_cancel_deletion_postgres` / `_valkey` / `_rabbitmq` | Cancels a scheduled deletion. |
-| `komuta_preview_postgres_plan_change` / `valkey` / `rabbitmq` | Shows a plan change without applying it. |
-| `komuta_change_postgres_plan` / `valkey` / `rabbitmq` | Switches to the approved plan. |
-| `komuta_soft_suspend_postgres` | Temporarily suspends Postgres. |
-| `komuta_hard_suspend_postgres` | Fully suspends Postgres. |
+| `komuta_restart_postgres` / `_documentdb` / `_valkey` / `_rabbitmq` | Restarts the instance. |
+| `komuta_backup_postgres` / `_documentdb` / `_valkey` / `_rabbitmq` | Starts a backup. |
+| `komuta_schedule_deletion_postgres` / `_documentdb` / `_valkey` / `_rabbitmq` | Schedules the instance for deletion. |
+| `komuta_cancel_deletion_postgres` / `_documentdb` / `_valkey` / `_rabbitmq` | Cancels a scheduled deletion. |
+| `komuta_preview_postgres_plan_change` / `documentdb` / `valkey` / `rabbitmq` | Shows a plan change without applying it. |
+| `komuta_change_postgres_plan` / `documentdb` / `valkey` / `rabbitmq` | Switches to the approved plan. |
+| `komuta_get_postgres_restore_points` / `documentdb` | Lists available restore points. |
+| `komuta_restore_latest_postgres` / `_documentdb` | Restores from the latest backup. |
+| `komuta_cancel_postgres_restore` / `documentdb` | Cancels a restore in progress. |
+| `komuta_rotate_postgres_credentials` / `documentdb` | Gives the instance new credentials; clients using the old ones are disconnected. |
+| `komuta_get_postgres_backup_health` / `documentdb` | Returns backup health. |
+| `komuta_soft_suspend_postgres` | Stops Postgres's public address and private network sharing; the database keeps running. |
+| `komuta_hard_suspend_postgres` | Stops Postgres entirely; its disk and backups are kept. |
 | `komuta_resume_postgres` | Resumes a suspended Postgres. |
-| `komuta_get_postgres_restore_points` | Lists available restore points. |
-| `komuta_restore_latest_postgres` | Restores from the latest backup. |
-| `komuta_cancel_postgres_restore` | Cancels a restore in progress. |
-| `komuta_rotate_postgres_credentials` | Rotates Postgres credentials. |
-| `komuta_get_postgres_backup_health` | Returns backup health. |
 | `komuta_refresh_addon_backup_status` | Refreshes addon backup status. |
 | `komuta_list_addon_alerts` | Lists addon alert rules. |
 
@@ -264,31 +321,91 @@ The same operations for Postgres, Valkey and RabbitMQ are done with separate too
 | `komuta_list_connection_branches` | Lists a repo's branches through a connection. |
 | `komuta_create_registry_connection` | Creates a new container registry connection. |
 
-## API Gateway Tools (19)
+## API Gateway Tools (12)
 
 | Tool | Description |
 |---|---|
 | `komuta_list_api_gateways` | Lists API Gateways. |
 | `komuta_get_api_gateway` | Returns gateway details. |
 | `komuta_get_api_gateway_pricing` | Returns gateway pricing. |
-| `komuta_list_gateway_apis` | Lists APIs on the gateway. |
-| `komuta_list_gateway_api_candidates` | Lists services that can be added to the gateway. |
-| `komuta_list_gateway_operations` | Lists gateway operations. |
-| `komuta_list_gateway_keys` | Lists gateway keys. |
-| `komuta_revoke_gateway_key` | Revokes the selected key. |
-| `komuta_preview_gateway_config` | Previews the saved configuration. |
-| `komuta_get_gateway_pending_changes` | Returns pending changes. |
-| `komuta_apply_gateway_config` | Applies the previewed configuration. |
-| `komuta_get_gateway_live_config` | Returns the live configuration. |
+| `komuta_create_api_gateway` | Creates a managed API Gateway, billed from creation. |
+| `komuta_update_gateway_settings` | Changes gateway-wide settings. |
 | `komuta_get_gateway_version` | Returns the gateway version. |
-| `komuta_get_gateway_metrics` | Returns request metrics. |
+| `komuta_upgrade_gateway_version` | Moves the gateway to the platform's current version; there is no move back. |
 | `komuta_get_gateway_scale` | Returns replica settings. |
 | `komuta_set_gateway_scale` | Changes replica settings. |
 | `komuta_get_gateway_bandwidth` | Returns bandwidth plans and usage. |
 | `komuta_set_gateway_bandwidth_plan` | Changes the bandwidth plan. |
 | `komuta_delete_api_gateway` | Deletes the gateway. |
 
-## Alert Tools (12)
+## Gateway API & Endpoint Tools (15)
+
+| Tool | Description |
+|---|---|
+| `komuta_list_gateway_apis` | Lists APIs on the gateway. |
+| `komuta_list_gateway_api_candidates` | Lists services that can be added to the gateway. |
+| `komuta_attach_gateway_api` | Connects a service to the gateway under a public path. |
+| `komuta_update_gateway_api` | Changes an API's settings. |
+| `komuta_detach_gateway_api` | Removes an API and its endpoints from the gateway; the service is not deleted. |
+| `komuta_clear_gateway_api_cache` | Clears every cached response of an API. |
+| `komuta_list_gateway_operations` | Lists gateway endpoints. |
+| `komuta_create_gateway_operation` | Gives one path and method set its own policies. |
+| `komuta_update_gateway_operation` | Changes an endpoint's settings. |
+| `komuta_delete_gateway_operation` | Removes an endpoint's own policies; the path keeps answering under its API. |
+| `komuta_clear_gateway_operation_cache` | Clears every cached response of an endpoint. |
+| `komuta_preview_gateway_openapi_import` | Shows which endpoints an OpenAPI import would add, without saving anything. |
+| `komuta_import_gateway_openapi` | Adds endpoints from an OpenAPI description to an API. |
+| `komuta_get_gateway_api_definition` | Returns the OpenAPI description last imported onto an API. |
+| `komuta_get_gateway_api_reference` | Returns the API reference the gateway generates for its callers. |
+
+## Gateway Caller & Quota Tools (12)
+
+| Tool | Description |
+|---|---|
+| `komuta_list_gateway_keys` | Lists gateway keys. |
+| `komuta_create_gateway_key` | Issues a new caller key; the key is shown only once. |
+| `komuta_update_gateway_key` | Changes a caller's label, limits, allowed APIs or expiry. |
+| `komuta_rotate_gateway_key` | Replaces a caller's key, keeping its settings. |
+| `komuta_revoke_gateway_key` | Revokes the selected key. |
+| `komuta_list_gateway_usage_plans` | Lists usage plans. |
+| `komuta_create_gateway_usage_plan` | Creates a named set of limits and allowed APIs for callers. |
+| `komuta_update_gateway_usage_plan` | Changes a usage plan; every caller on it takes the change. |
+| `komuta_delete_gateway_usage_plan` | Deletes a usage plan. |
+| `komuta_get_gateway_usage` | Returns each caller's request counts and quota use. |
+| `komuta_set_gateway_quota_store` | Chooses the Valkey instance where quotas are counted. |
+| `komuta_refresh_gateway_quota_store` | Re-reads the quota store's password after it changed. |
+
+## Gateway Configuration Tools (13)
+
+| Tool | Description |
+|---|---|
+| `komuta_preview_gateway_config` | Previews the saved configuration. |
+| `komuta_get_gateway_pending_changes` | Returns pending changes. |
+| `komuta_apply_gateway_config` | Applies the previewed configuration. |
+| `komuta_get_gateway_live_config` | Returns the live configuration. |
+| `komuta_list_gateway_revisions` | Lists saved configuration changes, newest first. |
+| `komuta_get_gateway_revision_diff` | Shows field by field what a revision changed. |
+| `komuta_restore_gateway_revision` | Puts the configuration back as it was at a revision. |
+| `komuta_export_gateway_configuration` | Exports the gateway's APIs, endpoints, settings and usage plans; caller keys are never included. |
+| `komuta_preview_gateway_configuration_import` | Shows what importing a configuration would change, without saving anything. |
+| `komuta_import_gateway_configuration` | Copies a configuration onto the gateway; caller keys are never copied. |
+| `komuta_list_gateway_secrets` | Lists the gateway's secrets by name; values are never shown. |
+| `komuta_set_gateway_secret` | Creates or replaces a secret that header rules send to a backend. |
+| `komuta_delete_gateway_secret` | Deletes a gateway secret. |
+
+## Gateway Test & Monitoring Tools (7)
+
+| Tool | Description |
+|---|---|
+| `komuta_get_gateway_test_targets` | Returns where test requests can be sent. |
+| `komuta_send_gateway_read_request` | Sends a GET, HEAD or OPTIONS test request through the gateway. |
+| `komuta_send_gateway_test_request` | Sends a POST, PUT, PATCH or DELETE test request through the gateway; it really changes data on the backend. |
+| `komuta_get_gateway_test_trail` | Shows how the gateway handled a test request. |
+| `komuta_get_gateway_metrics` | Returns request metrics. |
+| `komuta_get_gateway_bandwidth_metrics` | Returns outbound traffic over time. |
+| `komuta_get_gateway_jwt_check` | Checks the token issuer and recent token refusals. |
+
+## Alert Tools (14)
 
 | Tool | Description |
 |---|---|
@@ -303,7 +420,9 @@ The same operations for Postgres, Valkey and RabbitMQ are done with separate too
 | `komuta_set_alert_enabled` | Turns an alert rule on or off. |
 | `komuta_get_alert_history` | Returns alert history. |
 | `komuta_list_notification_channels` | Lists notification channels. |
+| `komuta_create_notification_channel` | Creates an email notification channel; Slack, Teams and webhook channels are created in the console. |
 | `komuta_set_notification_channel_active` | Turns a notification channel on or off. |
+| `komuta_test_notification_channel` | Sends a test notification through a channel. |
 
 ## Observability & Audit Tools (4)
 
@@ -328,5 +447,38 @@ The same operations for Postgres, Valkey and RabbitMQ are done with separate too
 | `komuta_list_account_statements` | Lists account statements. |
 | `komuta_get_statement_items` | Returns statement line items. |
 | `komuta_get_statement_payment_link` | Creates a payment link for the selected statement. |
-| `komuta_pay_statement_from_balance` | Pays the statement from the wallet balance. |
+| `komuta_get_balance_payment_page` | Shows the statement and wallet balance and gives the console page where you pay it from balance. |
 | `komuta_list_resource_packages` | Lists PaaS resource packages (package selection always belongs to the user, never the agent). |
+
+## Sandbox Tools (26)
+
+A sandbox is a remote coding workspace on Komuta where the assistant writes and runs your app, and you follow it in a live preview. Compute and storage are billed by the hour; storage stays billed while the workspace sleeps.
+
+| Tool | Description |
+|---|---|
+| `komuta_list_sandbox_projects` | Lists the projects where you can open sandbox workspaces. |
+| `komuta_get_sandbox_catalog` | Lists the repositories and technologies a new workspace can start from. |
+| `komuta_quote_sandbox` | Gets an exact, time-limited price for a new workspace from a repository. |
+| `komuta_start_sandbox_from_idea` | Prepares a workspace that starts from Komuta's template instead of a repository. |
+| `komuta_quote_sandbox_from_idea` | Gets an exact, time-limited price for a new workspace started from a template. |
+| `komuta_open_sandbox` | Opens the workspace of an approved quote; billing starts. |
+| `komuta_get_sandbox_opening` | Returns a workspace opening and its quote. |
+| `komuta_continue_sandbox_project` | Shows where a project's sandbox work stands, to continue it in a new conversation. |
+| `komuta_get_sandbox` | Returns a workspace's status and preview address. |
+| `komuta_resume_sandbox` | Wakes a sleeping workspace; billing starts again. |
+| `komuta_list_sandbox_files` | Lists a directory in a workspace. |
+| `komuta_search_sandbox_files` | Finds text in a workspace's source files. |
+| `komuta_read_sandbox_file` | Reads a file in a workspace. |
+| `komuta_write_sandbox_file` | Creates a file or replaces its content. |
+| `komuta_patch_sandbox_file` | Edits part of a file. |
+| `komuta_run_sandbox_command` | Runs a command in the workspace, not on your computer. |
+| `komuta_get_sandbox_command` | Returns a command's status and output. |
+| `komuta_stop_sandbox_command` | Stops a running command. |
+| `komuta_restart_sandbox_development` | Restarts the workspace's development server. |
+| `komuta_view_sandbox_screenshot` | Shows a screenshot of a page the workspace rendered. |
+| `komuta_search_sandbox_images` | Searches licensed stock photos for the app. |
+| `komuta_save_sandbox` | Saves a workspace started from an idea to your GitHub repository. |
+| `komuta_update_sandbox_from_github` | Brings changes made on GitHub into the workspace. |
+| `komuta_finish_sandbox_update` | Finishes or abandons an update from GitHub that is waiting on conflicts. |
+| `komuta_get_sandbox_publication` | Returns whether the workspace is live on Komuta and its address. |
+| `komuta_prepare_sandbox_publication` | Prepares the workspace to go live and returns the monthly price; you approve it and go live in the browser. |
