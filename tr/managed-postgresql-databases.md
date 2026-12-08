@@ -146,6 +146,48 @@ Instance'ta ek veritabanı varken yapılan her içe aktarmada, hedef ana veritab
 
 ---
 
+## Veritabanını Kopyalama
+
+Bir veritabanının satırındaki **Kopyala**, o veritabanını kopyalama başladığı andaki hâliyle yeni bir veritabanına kopyalar. Kopya aynı instance'a ya da başka bir PostgreSQL instance'ına gidebilir; örneğin gerçek veriyle dolu bir test veritabanı almak ya da bir veritabanını başka bir instance'a taşımak için kullanılır. Ana veritabanı da kopyalanabilir.
+
+1. Kaynak instance'ın **Genel Bakış** sekmesindeki **Veritabanları** kartında, kopyalanacak veritabanının satırında **Kopyala** deyin.
+2. **Nereye kopyalansın** alanında kopyayı alacak instance'ı seçin: bu instance ya da aynı bölgede, aynı veya daha yeni PostgreSQL sürümünde çalışan başka bir PostgreSQL instance'ı.
+3. **Yeni veritabanının adı** alanına yeni veritabanının adını yazın. Veritabanı açarken geçerli [ad kuralları](#ad-kuralları) burada da geçerlidir; pencere kaynağın adının sonuna `_copy` eklenmiş hâlini önerir.
+4. **Veritabanını kopyala** deyin.
+
+Kopya her zaman yeni bir veritabanına gider: veritabanı aynı adlı bir kullanıcıyla açılır, parolasını Komuta üretir. Var olan bir veritabanının üzerine kopya yazılamaz; bir veritabanının içeriğini değiştirmek için [Ek veritabanına içe aktarma](#ek-veritabanına-içe-aktarma) kullanılır.
+
+Kopyalamak için:
+
+- İki instance da **Aktif** olmalı ve ikisinde de **Düzenleme** izniniz olmalıdır.
+- Kopyayı alacak instance bir veritabanı daha açabilmeli (bkz. [Kaç veritabanı açılabilir?](#kaç-veritabanı-açılabilir)) ve üzerinde bir dump içe aktarma sürmemelidir.
+- Kaynak veritabanına bir içe aktarma sürmemelidir.
+
+### Kopyalama sırasında ne olur?
+
+Kopyalama arka planda çalışır ve ilerlemesi açılan panelde görünür; kopya, onu alan instance'ın **İşlemler** sekmesindeki içe aktarmalar arasında da listelenir. Büyük veritabanlarında onlarca dakika sürebilir.
+
+1. **Kontrol:** kaynak veritabanı okunur ve dump içe aktarmadaki uyumluluk kontrolünün aynısı çalışır (bkz. [Uyumluluk raporu](managed-postgresql.md#uyumluluk-raporu)).
+2. **İnceleme:** kontrol incelenecek bir şey bulmazsa kopyalama kendiliğinden devam eder. Bulursa, bulguları inceleyip onaylamanız için panelde bekler; engelleyici bulgular kopyalamayı durdurur. 4 saat içinde onaylanmazsa kopyalama başarısız olur.
+3. **Yazma:** kopya yeni veritabanına yüklenir. Bittiğinde yeni veritabanının bağlantı bilgisi, kopyayı alan instance'ın **Veritabanları** kartındadır.
+
+### Kaynağa etkisi
+
+- Kaynak çalışmaya devam eder; uygulamalar onu okumayı ve yazmayı sürdürür. Kopyalama başladıktan sonra yapılan değişiklikler kopyada yer almaz.
+- Kaynak okunurken tablolarının yapısını değiştiren ifadeler (migration'lar: `ALTER TABLE`, `DROP TABLE` ve benzerleri) ihtiyaç duydukları kilidi alamaz. Böyle bir ifade planın kilit bekleme sınırı kadar bekler (bkz. [Sorgu zaman aşımları](managed-postgresql.md#sorgu-zaman-aşımları)), sonra hata verir; beklediği sürece aynı tablodaki öteki sorgular da onun arkasında sıraya girer. Kaynaktaki migration'ları kopyalamadan önce ya da sonra çalıştırın.
+
+### Kopyayı alan instance'a etkisi
+
+- Yeni veritabanı instance'ın veritabanı sınırından bir yer kaplar ve her veritabanının bağlantı payı, veritabanı açarken olduğu gibi azalır (bkz. [Bağlantıların paylaşımı](#bağlantıların-paylaşımı)).
+- [İçe aktarma notları](#ek-veritabanına-içe-aktarma) geçerlidir: kopya yazılırken instance'taki hiçbir veritabanı bu aralıktaki bir ana geri yüklenemez ve kopyalama bitince yeni bir tam yedek başlar. Kopyalama sürerken instance'ta veritabanı açılamaz, silinemez ve parola sıfırlanamaz.
+
+### Kopyalama başarısız olursa ya da iptal edilirse
+
+- **Başarısız:** yeni veritabanı boş olarak kalır. Kopyalamayı panelden yeniden deneyin; kaynak yeniden okunur ve bu kez kopya, yazılmadan önce kontrolü incelemeniz için bekler. Ya da yeni veritabanını **Veritabanları** kartından silin.
+- **İptal edildi:** yeni veritabanı o andaki hâliyle, belki yarı yüklenmiş olarak kalır. İptal edilen kopyalama yeniden denenemez; gerekmiyorsa veritabanını silin.
+
+---
+
 ## Stack'ten Bağlanma
 
 Stack manifestindeki bir servis, ek bir veritabanına `valueFrom.addon` altındaki `database` alanıyla bağlanır:
@@ -199,7 +241,7 @@ Tek başına geri yükleyemezsiniz. Yedekler ve geri yükleme instance düzeyind
 
 ### Veritabanının adı değiştirilebilir mi?
 
-Değiştirilemez; ad aynı zamanda veritabanının kullanıcı adıdır. Başka bir ad gerekiyorsa yeni adla bir veritabanı açılır, veri ona aktarılır ve eskisi silinir.
+Değiştirilemez; ad aynı zamanda veritabanının kullanıcı adıdır. Başka bir ad gerekiyorsa veritabanını yeni adlı bir veritabanına [kopyalayın](#veritabanını-kopyalama), uygulamaları ona taşıyın ve eskisini silin.
 
 ### İkinci veritabanını açmak ana veritabanını etkiler mi?
 

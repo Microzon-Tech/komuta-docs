@@ -389,6 +389,8 @@ Monitoring rules are set up automatically when the instance is created; no addit
 
 **Import from URL** on the **Operations** tab restores a `pg_dump` output into this instance. This is not a merge operation. If the instance has extra databases, the target database is chosen with the **Database** picker (see [Importing into an extra database](managed-postgresql-databases.md#importing-into-an-extra-database)).
 
+To copy a database from one of your PostgreSQL instances into a new database, no dump file is needed: see [Copying a Database](managed-postgresql-databases.md#copying-a-database).
+
 > **Warning:** Once the import is confirmed, the target application database is dropped and rebuilt from the dump. All existing data is permanently deleted, and this can't be undone. If the target database isn't empty, confirmation requires typing the instance name.
 
 ### Source
