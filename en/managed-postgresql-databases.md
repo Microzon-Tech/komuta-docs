@@ -146,6 +146,48 @@ On every import while the instance has an extra database, even when the target i
 
 ---
 
+## Copying a Database
+
+**Copy** on a database's row copies that database, as it is when the copy starts, into a new database. The copy can go into the same instance or into another PostgreSQL instance; this is how you get, for example, a test database filled with real data, or move a database to another instance. The main database can be copied too.
+
+1. On the source instance's **Overview** tab, click **Copy** on the row of the database on the **Databases** card.
+2. In **Copy into**, choose the instance that gets the copy: this instance, or another running PostgreSQL instance in the same region on the same or a newer PostgreSQL version.
+3. Type the new database's name in **New database name**. The [naming rules](#naming-rules) of opening a database apply; the dialog suggests the source's name followed by `_copy`.
+4. Click **Copy database**.
+
+The copy always goes into a new database: it's opened with a user of the same name, and Komuta generates its password. An existing database can't be overwritten with a copy; to replace a database's contents, use [Importing into an extra database](#importing-into-an-extra-database).
+
+To copy:
+
+- Both instances must be **Active**, and you need **Edit** permission on both.
+- The instance that gets the copy must be able to open one more database (see [How many databases can be opened?](#how-many-databases-can-be-opened)), and no dump import may be running on it.
+- No import may be running into the source database.
+
+### What happens during the copy
+
+The copy runs in the background, and its progress is shown in the panel that opens; the copy is also listed among the imports on the **Operations** tab of the instance that gets it. Large databases can take tens of minutes.
+
+1. **Check:** the source database is read, and the same compatibility check as for a dump import runs (see [Compatibility Report](managed-postgresql.md#compatibility-report)).
+2. **Review:** if the check finds nothing to review, the copy goes on by itself. Otherwise it waits in the panel for you to review the findings and confirm; blocking findings stop it. If it isn't confirmed within 4 hours, it fails.
+3. **Write:** the copy is loaded into the new database. When it ends, the new database's connection details are on the **Databases** card of the instance that got it.
+
+### Effect on the source
+
+- The source stays online; applications keep reading and writing it. Changes made after the copy starts aren't in the copy.
+- While the source is being read, statements that change the structure of its tables (migrations: `ALTER TABLE`, `DROP TABLE` and the like) can't take the lock they need. Such a statement waits up to the plan's lock wait limit (see [Query Timeouts](managed-postgresql.md#query-timeouts)) and then fails; during that wait, other queries on the same table queue behind it. Run migrations on the source before or after the copy.
+
+### Effect on the instance that gets the copy
+
+- The new database takes one of the instance's database slots, and each database's connection share drops as when a database is opened (see [How connections are shared](#how-connections-are-shared)).
+- The [import notes](#importing-into-an-extra-database) apply: while the copy is written, no database on the instance can be restored to a point inside that window, and a new full backup starts when the copy ends. While the copy runs, no database can be opened or deleted on the instance, and no password can be reset.
+
+### If the copy fails or is canceled
+
+- **Failed:** the new database stays, empty. Retry the copy from the panel; the source is read again, and this time the copy waits for you to review the check before it is written. Or delete the new database from the **Databases** card.
+- **Canceled:** the new database is left as it was at that moment, possibly partly loaded. A canceled copy can't be retried; delete the database if you don't need it.
+
+---
+
 ## Connecting from a Stack
 
 A service in a Stack manifest connects to an extra database with the `database` field under `valueFrom.addon`:
@@ -199,7 +241,7 @@ Not on its own. Backups and restores are per instance: a restore creates a new i
 
 ### Can a database be renamed?
 
-No; the name is also the database's username. If another name is needed, a database is opened with the new name, the data is moved into it, and the old one is deleted.
+No; the name is also the database's username. If another name is needed, [copy the database](#copying-a-database) into one with the new name, move the applications to it, and delete the old one.
 
 ### Does opening a second database affect the main database?
 
