@@ -389,7 +389,7 @@ Sağlık snapshot'ında veritabanı boyutu, cache hit oranı, bağlantı sayıs�
 
 **İşlemler** sekmesindeki **URL'den içeri al**, bir `pg_dump` çıktısını bu instance'a geri yükler. Bu bir birleştirme işlemi değildir. Instance'ta ek veritabanı varsa hedef veritabanı **Veritabanı** seçicisinden seçilir (bkz. [Ek veritabanına içe aktarma](managed-postgresql-databases.md#ek-veritabanına-içe-aktarma)).
 
-PostgreSQL instance'larınızdan birindeki bir veritabanını yeni bir veritabanına kopyalamak için dump dosyası gerekmez: bkz. [Veritabanını Kopyalama](managed-postgresql-databases.md#veritabanını-kopyalama).
+PostgreSQL instance'larınızdan birindeki bir veritabanını yeni bir veritabanına kopyalamak için dump dosyası gerekmez; kopyadaki kişisel veriler maskelenebilir: bkz. [Veritabanını Kopyalama](managed-postgresql-databases.md#veritabanını-kopyalama).
 
 > **Uyarı:** İçe aktarma onaylandığında hedefteki uygulama veritabanı düşürülür ve dump'tan yeniden oluşturulur. Mevcut tüm veriler kalıcı olarak silinir ve bu işlem geri alınamaz. Hedef veritabanı boş değilse onay için instance adının yazılması istenir.
 

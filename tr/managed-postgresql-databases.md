@@ -186,6 +186,56 @@ Kopyalama arka planda çalışır ve ilerlemesi açılan panelde görünür; kop
 - **Başarısız:** yeni veritabanı boş olarak kalır. Kopyalamayı panelden yeniden deneyin; kaynak yeniden okunur ve bu kez kopya, yazılmadan önce kontrolü incelemeniz için bekler. Ya da yeni veritabanını **Veritabanları** kartından silin.
 - **İptal edildi:** yeni veritabanı o andaki hâliyle, belki yarı yüklenmiş olarak kalır. İptal edilen kopyalama yeniden denenemez; gerekmiyorsa veritabanını silin.
 
+### Kişisel verileri maskeleyerek kopyalama
+
+Geliştirme, test, dışarıdan bir ekip ya da bir yapay zekâ aracı için alınan kopyada gerçek müşterilerin verisi olmamalıdır. Kopyalama penceresinde **Kişisel verileri maskele** açılırsa kopyadaki kişisel veriler, kopyayı kimse açmadan önce aynı biçimde sahte değerlerle değiştirilir.
+
+1. Kopyalama penceresinde **Kişisel verileri maskele** anahtarını açın.
+2. **Ücretsiz tarama** kaynak veritabanındaki her tablodan bir örnek okur ve kişisel veri bulunan sütunları tablo tablo, veri türüyle birlikte listeler. Tarama yalnız okur ve hiçbir değeri göstermez.
+3. Her sütun için seçim yapın: **Maskele** (varsayılan), **Olduğu gibi bırak** ya da **Boşalt**. Bir kopyada en çok 40 sütun olduğu gibi bırakılabilir ya da boşaltılabilir.
+4. **Veritabanını kopyala** deyin. Kopyalama panelinde **Kişisel veriler maskeli** etiketi görünür.
+
+Tarama çalışamazsa ya da örnekte kişisel veri bulamazsa kopya yine maskeleme adımından geçer; kopya sütunları kendisi yeniden bulur.
+
+**Neyin yerine ne gelir?**
+
+| Veri | Kopyadaki değer |
+|---|---|
+| E-posta | `ad.soyad.<kod>@example.com` biçiminde sahte bir adres |
+| Telefon | Aynı biçimde başka bir numara; ülke ve operatör kodu korunur, son 7 hane değişir |
+| T.C. kimlik no | Kontrol haneleri tutan başka bir numara |
+| IBAN | Aynı bankanın kodunu taşıyan, kontrol haneleri tutan başka bir IBAN |
+| Kart numarası | Luhn kontrolünden geçen başka bir numara |
+| Ad, soyad, ad soyad | Türkçe sahte isimler |
+| Kullanıcı adı | `user_<kod>`; e-posta biçimindeyse sahte bir e-posta |
+| Adres | `<Mahalle> Mah. <n>. Sk. No: <n> <ilçe>/<il>` biçiminde sahte bir adres |
+| Doğum tarihi | En çok 6 ay öne ya da geriye kaydırılmış bir tarih |
+| IP adresi | Başka bir IPv4 adresi; IPv6 adresleri özel `fd00::/8` aralığına taşınır |
+| Parola, anahtar, token | `masked_<kod>` |
+| Kişisel veri geçen metin ve JSON | İçindeki e-posta, telefon, IBAN, kart ve T.C. kimlik numaraları değişir |
+
+**Kopya kullanılabilir kalır:**
+
+- Aynı değer kopyanın her tablosunda aynı sahte değeri alır; tablolar arası ilişkiler, yabancı anahtarlar ve join'ler çalışmaya devam eder.
+- Benzersiz bir sütun benzersiz kalır; telefon, T.C. kimlik, IBAN ve kart numaraları geçerli biçimde kalır, böylece uygulamanın doğrulamaları sahte verilerle de çalışır. Benzersiz olması gereken bir isim ya da adres sütunu, sahte isim yerine `<tür>_<kod>` biçiminde bir değer alır.
+- Maskeleme sırasında tablolardaki tetikleyiciler (trigger) çalışmaz; denetim tablolarına kayıt düşmez.
+
+**Gerçek veri kopyada kalmaz:**
+
+- Maskeleme bitene kadar yeni veritabanına kimse bağlanamaz.
+- Maskelenen tablolar yeniden yazılır, materialized view'lar yenilenir ve istatistikler yeniden toplanır; eski değerler diskte ya da istatistiklerde kalmaz.
+- Her kopya yeni ve rastgele bir anahtarla maskelenir; anahtar hiçbir yerde saklanmaz. Bu yüzden maskeli değerden gerçek değere dönülemez ve aynı kaynağın iki kopyası farklı sahte değerler alır.
+- Maskeleme herhangi bir nedenle başarısız olursa kopyalama da başarısız olur ve yeni veritabanı boşaltılır; maskesiz hiçbir şey bırakılmaz.
+
+**Sınırlar:**
+
+- Düz yazı içinde geçen isimler bulunamaz; bu tür alanları **Boşalt** ile silebilirsiniz.
+- Büyük nesneler (large object) olduğu gibi kopyalanır; pencere veritabanında kaç tane olduğunu gösterir.
+- **Olduğu gibi bırak** seçilen sütunlar kaynaktaki değerleriyle gelir.
+- Maskeleme, kopyalama süresine maskelenen satır sayısıyla orantılı bir süre ekler ve kopyayı alan instance'ta en büyük maskelenen tablo kadar geçici boş disk ister.
+- Sahte değeri reddeden bir `CHECK` kısıtı varsa kopyalama başarısız olur.
+- Maskelemeden sonra yenilenemeyen bir materialized view veri olmadan gelir; kullanmadan önce `REFRESH MATERIALIZED VIEW` ile doldurun.
+
 ---
 
 ## Stack'ten Bağlanma
