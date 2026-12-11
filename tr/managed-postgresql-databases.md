@@ -184,7 +184,61 @@ Kopyalama arka planda çalışır ve ilerlemesi açılan panelde görünür; kop
 ### Kopyalama başarısız olursa ya da iptal edilirse
 
 - **Başarısız:** yeni veritabanı boş olarak kalır. Kopyalamayı panelden yeniden deneyin; kaynak yeniden okunur ve bu kez kopya, yazılmadan önce kontrolü incelemeniz için bekler. Ya da yeni veritabanını **Veritabanları** kartından silin.
-- **İptal edildi:** yeni veritabanı o andaki hâliyle, belki yarı yüklenmiş olarak kalır. İptal edilen kopyalama yeniden denenemez; gerekmiyorsa veritabanını silin.
+- **İptal edildi:** yeni veritabanı o andaki hâliyle, belki yarı yüklenmiş olarak kalır; kişisel verileri maskelenecek bir kopya ise boşaltılır (bkz. [Kişisel verileri maskeleyerek kopyalama](#kişisel-verileri-maskeleyerek-kopyalama)). İptal edilen kopyalama yeniden denenemez; gerekmiyorsa veritabanını silin.
+
+### Kişisel verileri maskeleyerek kopyalama
+
+Geliştirme, test, dışarıdan bir ekip ya da bir yapay zekâ aracı için alınan kopyada gerçek müşterilerin verisi olmamalıdır. Kopyalama penceresinde **Kişisel verileri maskele** açılırsa kopyadaki kişisel veriler, kopyayı kimse açmadan önce aynı biçimde sahte değerlerle değiştirilir.
+
+1. Kopyalama penceresinde **Kişisel verileri maskele** anahtarını açın. Ücretsiz tarama kendiliğinden başlar.
+2. Tarama kaynak veritabanındaki her tablodan bir örnek okur ve kişisel veri bulunan sütunları tablo tablo, veri türüyle birlikte listeler. Tarama yalnız okur ve hiçbir değeri göstermez. Tarama sırasında meşgul olan ya da taramanın sınırını aşan tablolar listede yer almaz; kopya onları da okur ve maskeler.
+3. Her sütun için seçim yapın: **Maskele** (varsayılan), **Olduğu gibi bırak** ya da **Boşalt**. Bir kopyada en çok 40 sütun olduğu gibi bırakılabilir ya da boşaltılabilir.
+4. **Veritabanını kopyala** deyin. Kopyalama panelinde **Kişisel veriler maskeli** etiketi görünür.
+
+Tarama çalışamazsa ya da örnekte kişisel veri bulamazsa kopya yine maskeleme adımından geçer; kopya sütunları kendisi yeniden bulur.
+
+**Boşalt** yalnız metin ve JSON sütunlarında vardır. Değer silinir; boş bırakılamayan bir sütuna boş metin ya da `{}`, benzersiz olması gereken bir sütuna `cleared_<kod>` yazılır.
+
+**Neyin yerine ne gelir?**
+
+| Veri | Kopyadaki değer |
+|---|---|
+| E-posta | `ad.soyad.<kod>@example.com` biçiminde sahte bir adres. Bir e-posta sütunu bu biçime dar geliyorsa kopyanın tamamında `u<kod>@example.com` kullanılır; 29 karakterden dar bir sütunda adres sütunun genişliğinde kesilir. |
+| Telefon | Aynı biçimde başka bir numara; ülke ve operatör kodu korunur, son 7 hane değişir |
+| T.C. kimlik no | 11 haneli numaralarda kontrol haneleri tutan başka bir numara; öteki kimlik numaraları yalnız biçimini korur |
+| IBAN | TR IBAN'larda aynı bankanın kodunu taşıyan, kontrol haneleri tutan başka bir IBAN; öteki IBAN'lar yalnız biçimini korur |
+| Kart numarası | Luhn kontrolünden geçen başka bir numara |
+| Ad, soyad, ad soyad | Türkçe sahte isimler |
+| Kullanıcı adı | `user_<kod>`; e-posta biçimindeyse sahte bir e-posta |
+| Adres | `<Mahalle> Mah. <n>. Sk. No: <n> <ilçe>/<il>` biçiminde sahte bir adres |
+| Doğum tarihi | En çok 6 ay öne ya da geriye kaydırılmış bir tarih |
+| IP adresi | Başka bir IPv4 adresi; IPv6 adresleri özel `fd00::/8` aralığına taşınır |
+| Parola, anahtar, token | `masked_<kod>` |
+| Kişisel veri geçen metin ve JSON | İçindeki e-posta adresleri, Türkiye cep telefonu numaraları, TR IBAN'lar, kart ve T.C. kimlik numaraları değişir |
+
+**Kopya kullanılabilir kalır:**
+
+- Aynı değer kopyanın her tablosunda aynı sahte değeri alır; tablolar arası ilişkiler, yabancı anahtarlar ve join'ler çalışmaya devam eder.
+- Benzersiz bir sütun benzersiz kalır. Telefon ve kart numaraları, T.C. kimlik numaraları ve TR IBAN'lar geçerli kalır; böylece uygulamanın doğrulamaları sahte verilerle de çalışır. Benzersiz olması gereken bir isim ya da adres sütunu, sahte isim yerine `<tür>_<kod>` biçiminde bir değer alır.
+- Maskeleme sırasında tablolardaki tetikleyiciler (trigger) çalışmaz; denetim tablolarına kayıt düşmez.
+
+**Gerçek veri kopyada kalmaz:**
+
+- Maskeleme bitene kadar yeni veritabanına kimse bağlanamaz.
+- Maskelenen tablolar yeniden yazılır, materialized view'lar yenilenir ve istatistikler yeniden toplanır; eski değerler tablolarda, indekslerde ya da istatistiklerde kalmaz.
+- Kopya yazılırken instance'ın WAL'ı arşivlenmez, bu yüzden gerçek satırlar WAL arşivine geçmez. Instance'ın kendi WAL dosyalarında, bu dosyalar yeniden kullanılana kadar kısa bir süre durur.
+- Her kopya yeni ve rastgele bir anahtarla maskelenir; anahtar hiçbir yerde saklanmaz. Bu yüzden maskeli değerden gerçek değere dönülemez ve aynı kaynağın iki kopyası farklı sahte değerler alır.
+- Maskeleme herhangi bir nedenle başarısız olursa ya da kopya iptal edilirse yeni veritabanı boşaltılır. Boşaltma o an yapılamazsa veritabanı kimseye açılmadan kalır ve boşaltma yeniden denenir; maskesiz hiçbir şey bırakılmaz.
+
+**Sınırlar:**
+
+- Düz yazı içinde geçen isimler, sabit hat ve yurt dışı telefon numaraları ve TR dışı IBAN'lar bulunamaz; bu tür metin alanlarını **Boşalt** ile silebilirsiniz.
+- Büyük nesneler (large object) olduğu gibi kopyalanır; pencere veritabanında kaç tane olduğunu gösterir.
+- **Olduğu gibi bırak** seçilen sütunlar kaynaktaki değerleriyle gelir.
+- Maskeleme, kopyalama süresine maskelenen satır sayısıyla orantılı bir süre ekler. Kopyayı alan instance'ta geçici boş disk ister: en büyük maskelenen tablonun, indeksleriyle birlikte yaklaşık üç katı ve maskelemenin yazdığı WAL için ek yer. Ölçümde indeksleriyle 300 MB olan bir tablo maskelenirken veri dosyaları 1 GB'a çıktı ve 1,2 GB WAL yazıldı. Yer yetmezse kopyalama başarısız olur.
+- Kopya yazılırken instance'ın zamanlanmış tam yedeği alınırsa, o yedek yeni veritabanının maskelenmemiş hâlini içerebilir. Böyle bir yedek, saklama süresi dolunca silinir.
+- Sahte değeri reddeden bir `CHECK` kısıtı varsa kopyalama başarısız olur.
+- Maskelemeden sonra yenilenemeyen bir materialized view veri olmadan gelir; kullanmadan önce `REFRESH MATERIALIZED VIEW` ile doldurun.
 
 ---
 
