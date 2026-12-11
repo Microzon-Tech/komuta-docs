@@ -184,27 +184,29 @@ The copy runs in the background, and its progress is shown in the panel that ope
 ### If the copy fails or is canceled
 
 - **Failed:** the new database stays, empty. Retry the copy from the panel; the source is read again, and this time the copy waits for you to review the check before it is written. Or delete the new database from the **Databases** card.
-- **Canceled:** the new database is left as it was at that moment, possibly partly loaded. A canceled copy can't be retried; delete the database if you don't need it.
+- **Canceled:** the new database is left as it was at that moment, possibly partly loaded; a copy that was to have its personal data masked is emptied instead (see [Copying with personal data masked](#copying-with-personal-data-masked)). A canceled copy can't be retried; delete the database if you don't need it.
 
 ### Copying with personal data masked
 
 A copy for development, testing, an outside team or an AI tool shouldn't hold real customers' data. With **Mask personal data** turned on in the copy dialog, the copy's personal data is replaced with fake values of the same shape before anyone can open it.
 
-1. Turn on **Mask personal data** in the copy dialog.
-2. The **Free scan** reads a sample from each table of the source database and lists the columns that hold personal data, table by table, with the kind of data. The scan only reads and shows no values.
+1. Turn on **Mask personal data** in the copy dialog. The free scan starts by itself.
+2. The scan reads a sample from each table of the source database and lists the columns that hold personal data, table by table, with the kind of data. The scan only reads and shows no values. Tables that are busy during the scan or go past its limit are left out of the list; the copy still reads and masks them.
 3. Choose for each column: **Mask** (the default), **Keep as is** or **Empty**. A copy takes up to 40 columns kept or emptied.
 4. Click **Copy database**. The copy panel shows a **Personal data masked** badge.
 
 If the scan can't run or finds no personal data in its sample, the copy still passes through masking; the copy finds the columns again itself.
 
+**Empty** is offered for text and JSON columns only. The value is removed; a column that can't be left empty gets empty text or `{}`, and a column that must be unique gets `cleared_<code>`.
+
 **What replaces what**
 
 | Data | Value in the copy |
 |---|---|
-| E-mail | A fake address such as `first.last.<code>@example.com` |
+| E-mail | A fake address such as `first.last.<code>@example.com`. If an e-mail column is too narrow for that form, the whole copy uses `u<code>@example.com`; in a column narrower than 29 characters the address is cut to the column's width. |
 | Phone | Another number of the same shape; the country and operator codes are kept, the last 7 digits change |
-| National ID (T.C. kimlik no) | Another number with valid check digits |
-| IBAN | Another IBAN with the same bank code and valid check digits |
+| National ID (T.C. kimlik no) | For 11-digit numbers, another number with valid check digits; other IDs keep only their shape |
+| IBAN | For Turkish IBANs, another IBAN with the same bank code and valid check digits; other IBANs keep only their shape |
 | Card number | Another number that passes the Luhn check |
 | First name, last name, full name | Fake Turkish names |
 | Username | `user_<code>`; a fake e-mail if it is an e-mail address |
@@ -212,27 +214,29 @@ If the scan can't run or finds no personal data in its sample, the copy still pa
 | Birth date | A date moved up to 6 months earlier or later |
 | IP address | Another IPv4 address; IPv6 addresses move into the private `fd00::/8` range |
 | Password, key, token | `masked_<code>` |
-| Text and JSON mentioning personal data | E-mail addresses, phone numbers, IBANs, card numbers and national IDs inside them change |
+| Text and JSON mentioning personal data | E-mail addresses, Turkish mobile numbers, Turkish IBANs, card numbers and national IDs inside them change |
 
 **The copy stays usable**
 
 - The same value gets the same fake value in every table of the copy, so relations between tables, foreign keys and joins keep working.
-- A unique column stays unique; phone numbers, national IDs, IBANs and card numbers stay valid, so the application's validation works with the fake data too. A name or address column that must be unique gets a value such as `<kind>_<code>` instead of a fake name.
+- A unique column stays unique. Phone and card numbers, national IDs and Turkish IBANs stay valid, so the application's validation works with the fake data too. A name or address column that must be unique gets a value such as `<kind>_<code>` instead of a fake name.
 - Table triggers don't run during masking; nothing is written to audit tables.
 
 **No real data stays in the copy**
 
 - Nobody can connect to the new database until masking ends.
-- Masked tables are rewritten, materialized views are refreshed and statistics are gathered again, so old values don't linger on disk or in statistics.
+- Masked tables are rewritten, materialized views are refreshed and statistics are gathered again, so old values don't linger in tables, indexes or statistics.
+- The instance's WAL isn't archived while the copy is written, so the real rows don't reach the WAL archive. They stay in the instance's own WAL files for a short while, until those files are reused.
 - Each copy is masked with a new random key that isn't stored anywhere. A masked value can't be turned back into the real one, and two copies of the same source get different fake values.
-- If masking fails for any reason, the copy fails and the new database is emptied; nothing is left unmasked.
+- If masking fails for any reason, or the copy is canceled, the new database is emptied. If it can't be emptied right then, it stays closed to everyone and emptying is tried again; nothing is left unmasked.
 
 **Limits**
 
-- Names written inside prose aren't found; such columns can be cleared with **Empty**.
+- Names written inside prose, landline and foreign phone numbers and non-Turkish IBANs aren't found; such text columns can be cleared with **Empty**.
 - Large objects are copied as they are; the dialog shows how many the database holds.
 - Columns set to **Keep as is** arrive with their source values.
-- Masking adds time in proportion to the number of masked rows, and needs temporary free disk on the instance that gets the copy, about the size of the largest masked table.
+- Masking adds time in proportion to the number of masked rows. It needs temporary free disk on the instance that gets the copy: about three times the largest masked table with its indexes, plus room for the WAL masking writes. In a measurement, masking a table of 300 MB with its indexes took the data files to 1 GB and wrote 1.2 GB of WAL. If there isn't enough room, the copy fails.
+- If the instance's scheduled full backup runs while the copy is written, that backup may hold the new database unmasked. Such a backup is deleted when its retention period ends.
 - A `CHECK` constraint that rejects the fake values fails the copy.
 - A materialized view that can't be refreshed after masking arrives without data; fill it with `REFRESH MATERIALIZED VIEW` before using it.
 
