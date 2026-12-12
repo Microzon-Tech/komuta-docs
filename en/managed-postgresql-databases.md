@@ -225,7 +225,7 @@ If the scan can't run or finds no personal data in its sample, the copy still pa
 **No real data stays in the copy**
 
 - Nobody can connect to the new database until masking ends.
-- Masked tables are rewritten, materialized views are refreshed and statistics are gathered again, so old values don't linger in tables, indexes or statistics.
+- Each masked table is written once, masked, before its indexes are built; materialized views are filled from the masked rows and statistics are gathered again, so old values don't linger in tables, indexes or statistics.
 - The instance's WAL isn't archived while the copy is written, so the real rows don't reach the WAL archive. They stay in the instance's own WAL files for a short while, until those files are reused.
 - Each copy is masked with a new random key that isn't stored anywhere. A masked value can't be turned back into the real one, and two copies of the same source get different fake values.
 - If masking fails for any reason, or the copy is canceled, the new database is emptied. If it can't be emptied right then, it stays closed to everyone and emptying is tried again; nothing is left unmasked.
@@ -235,10 +235,9 @@ If the scan can't run or finds no personal data in its sample, the copy still pa
 - Names written inside prose, landline and foreign phone numbers and non-Turkish IBANs aren't found; such text columns can be cleared with **Empty**.
 - Large objects are copied as they are; the dialog shows how many the database holds.
 - Columns set to **Keep as is** arrive with their source values.
-- Masking adds time in proportion to the number of masked rows. It needs temporary free disk on the instance that gets the copy: about three times the largest masked table with its indexes, plus room for the WAL masking writes. In a measurement, masking a table of 300 MB with its indexes took the data files to 1 GB and wrote 1.2 GB of WAL. If there isn't enough room, the copy fails.
+- Masking adds time in proportion to the number of masked rows. While it runs, the instance that gets the copy needs free disk for one more copy of the largest masked table (its rows, without indexes). In a measurement, a table of one million rows and 290 MB with its indexes needed 135 MB more than a copy without masking, and masking wrote about 240 MB of WAL. If there isn't enough room, the copy fails.
 - If the instance's scheduled full backup runs while the copy is written, that backup may hold the new database unmasked. Such a backup is deleted when its retention period ends.
-- A `CHECK` constraint that rejects the fake values fails the copy.
-- A materialized view that can't be refreshed after masking arrives without data; fill it with `REFRESH MATERIALIZED VIEW` before using it.
+- A `CHECK` constraint that rejects the fake values, or a materialized view whose query fails on them, fails the copy.
 
 ---
 

@@ -225,7 +225,7 @@ Tarama çalışamazsa ya da örnekte kişisel veri bulamazsa kopya yine maskelem
 **Gerçek veri kopyada kalmaz:**
 
 - Maskeleme bitene kadar yeni veritabanına kimse bağlanamaz.
-- Maskelenen tablolar yeniden yazılır, materialized view'lar yenilenir ve istatistikler yeniden toplanır; eski değerler tablolarda, indekslerde ya da istatistiklerde kalmaz.
+- Her maskelenen tablo, indeksleri kurulmadan önce maskeli hâliyle bir kez yazılır; materialized view'lar maskeli satırlardan doldurulur ve istatistikler yeniden toplanır. Eski değerler tablolarda, indekslerde ya da istatistiklerde kalmaz.
 - Kopya yazılırken instance'ın WAL'ı arşivlenmez, bu yüzden gerçek satırlar WAL arşivine geçmez. Instance'ın kendi WAL dosyalarında, bu dosyalar yeniden kullanılana kadar kısa bir süre durur.
 - Her kopya yeni ve rastgele bir anahtarla maskelenir; anahtar hiçbir yerde saklanmaz. Bu yüzden maskeli değerden gerçek değere dönülemez ve aynı kaynağın iki kopyası farklı sahte değerler alır.
 - Maskeleme herhangi bir nedenle başarısız olursa ya da kopya iptal edilirse yeni veritabanı boşaltılır. Boşaltma o an yapılamazsa veritabanı kimseye açılmadan kalır ve boşaltma yeniden denenir; maskesiz hiçbir şey bırakılmaz.
@@ -235,10 +235,9 @@ Tarama çalışamazsa ya da örnekte kişisel veri bulamazsa kopya yine maskelem
 - Düz yazı içinde geçen isimler, sabit hat ve yurt dışı telefon numaraları ve TR dışı IBAN'lar bulunamaz; bu tür metin alanlarını **Boşalt** ile silebilirsiniz.
 - Büyük nesneler (large object) olduğu gibi kopyalanır; pencere veritabanında kaç tane olduğunu gösterir.
 - **Olduğu gibi bırak** seçilen sütunlar kaynaktaki değerleriyle gelir.
-- Maskeleme, kopyalama süresine maskelenen satır sayısıyla orantılı bir süre ekler. Kopyayı alan instance'ta geçici boş disk ister: en büyük maskelenen tablonun, indeksleriyle birlikte yaklaşık üç katı ve maskelemenin yazdığı WAL için ek yer. Ölçümde indeksleriyle 300 MB olan bir tablo maskelenirken veri dosyaları 1 GB'a çıktı ve 1,2 GB WAL yazıldı. Yer yetmezse kopyalama başarısız olur.
+- Maskeleme, kopyalama süresine maskelenen satır sayısıyla orantılı bir süre ekler. Sürerken kopyayı alan instance'ta en büyük maskelenen tablonun bir kopyası kadar (indeksleri hariç, yalnız satırları) boş disk gerekir. Ölçümde bir milyon satırlık, indeksleriyle 290 MB'lık bir tablo, maskesiz kopyaya göre 135 MB fazla yer istedi ve maskeleme yaklaşık 240 MB WAL yazdı. Yer yetmezse kopyalama başarısız olur.
 - Kopya yazılırken instance'ın zamanlanmış tam yedeği alınırsa, o yedek yeni veritabanının maskelenmemiş hâlini içerebilir. Böyle bir yedek, saklama süresi dolunca silinir.
-- Sahte değeri reddeden bir `CHECK` kısıtı varsa kopyalama başarısız olur.
-- Maskelemeden sonra yenilenemeyen bir materialized view veri olmadan gelir; kullanmadan önce `REFRESH MATERIALIZED VIEW` ile doldurun.
+- Sahte değeri reddeden bir `CHECK` kısıtı ya da sorgusu sahte değerlerde hata veren bir materialized view varsa kopyalama başarısız olur.
 
 ---
 
