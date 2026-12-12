@@ -90,13 +90,13 @@ When you open an open statement (**Issued** or **Uncollectible**), these buttons
 
 | Button | When it appears | What it does |
 |---|---|---|
-| **View & pay invoice** | Once the invoice has been issued | Opens the invoice in a new tab. You can pay by card, with 3-D Secure if needed, and download the PDF. On paid statements the button is called **View invoice**. |
+| **Pay** | Once the invoice has been issued | Opens the invoice in a new tab. You can pay by card, with 3-D Secure if needed, and download the PDF. On paid statements the button is called **View invoice**. |
 | **Pay from balance ({amount})** | Once the invoice has been issued and you have **Your funds** in the wallet | Re-issues the invoice with your balance applied. If the balance covers the whole amount, the message "Paid from your balance. Nothing is left to pay on this statement." appears. |
-| **Pay now** | The statement is owed but no invoice has been issued yet | Issues the invoice; your balance, if any, is applied automatically. Then the message "Your invoice is ready. Use "View & pay invoice" to pay it." appears. |
+| **Pay now** | The statement is owed but no invoice has been issued yet | Issues the invoice; your balance, if any, is applied automatically. Then the message "Your invoice is ready. Press "Pay" on its row to pay it." appears. |
 
 > **Note:** **Pay now** does not work while the address on your billing profile is incomplete; the console takes you to the **Billing Profile** page.
 
-> **Warning:** Funds you add to the wallet later do not settle a statement whose invoice has already been issued. Pay such a statement with **Pay from balance** or **View & pay invoice**. If you add funds while an invoice is open, the add funds window reminds you of this too.
+> **Note:** Funds you add while an invoice is open are applied to your open invoices automatically, oldest first, usually a few minutes after the payment clears, occasionally up to an hour; the add funds window tells you so. Whatever is left goes towards your future statements. **Pay from balance** does the same for one statement straight away. A statement under a card dispute, or one whose invoice our team has adjusted, is not paid this way; the add funds window tells you if you have one. Open it and pay it from the statement; if it offers no way to pay, as with a disputed one, contact support.
 
 ---
 
@@ -142,7 +142,7 @@ The address on the **Billing Profile** page must be complete before you can add 
 5. If you chose a new card, enter its details, then click **Pay {amount}**. Complete 3-D Secure if your bank asks for it.
 6. When the payment completes, "**{amount} added**" and your **New balance** appear. If confirming the payment takes longer, **Payment received** appears instead; the balance shows up on its own as soon as the payment settles, and nothing more is needed from you.
 
-No separate tax is charged on the top-up itself; the funds are applied to the amount after tax on your future statements. Top-ups also raise your account tier (see the **Spending Limit and Account Tiers** section).
+No separate tax is charged on the top-up itself; the funds are applied to the amount after tax, first on any statement whose invoice is still open, then on your future statements. Top-ups also raise your account tier (see the **Spending Limit and Account Tiers** section).
 
 If you see the error "Add a payment method first: loading funds needs a billing account, which is created when you save your first card in Account → Billing.", add a card on **Account → Payment Methods** first.
 
@@ -313,18 +313,18 @@ A statement whose invoice cannot be issued because your billing address is missi
 The grace period lasts **14 days**. If the overdue statement is still unpaid at the end of it, the organization is suspended:
 
 - All your services are put to sleep and your PostgreSQL databases are stopped.
-- Changes are blocked in the console; you can still view everything. Paying statements, adding cards and editing the billing profile stay open.
+- Changes are blocked in the console; you can still view everything. Paying statements, adding funds, adding cards and editing the billing profile stay open.
 - The banner **Your account is suspended for unpaid invoices** appears at the top of the console.
 
 ### Getting the account back
 
 1. On **Account → Statements**, open the statement with the **Uncollectible** status.
 2. If your card no longer works, first add a new card on **Account → Payment Methods**.
-3. Pay by card with **View & pay invoice**, or use **Pay from balance** if you have added funds.
+3. Pay by card with **Pay**, or add funds on **Account → Wallet**: once the payment clears they are applied to the open statement automatically, unless it is under a card dispute or our team has adjusted its invoice: then open it and pay it from the statement, and if it offers no way to pay, contact support. **Pay from balance** applies funds you already have straight away.
 
 Once no overdue statement is left, the organization returns to normal on its own. Services put to sleep by the suspension are woken and stopped PostgreSQL databases are started again. Services you put to sleep yourself before the suspension, and free services whose free hours are used up, stay asleep.
 
-> **Warning:** Adding funds does not settle a statement whose invoice has already been issued, and it does not lift a suspension. Pay the statement with the steps above.
+> **Note:** If the funds you add cover only part of an open statement, the rest is still owed; it is charged to your card, or you can pay it with **Pay**. A remainder too small to charge on its own is added to your next invoice instead, and the statement stays open until then or until you add funds again.
 
 ---
 
