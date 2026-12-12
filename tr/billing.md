@@ -90,13 +90,13 @@ Açık bir ekstre (**Düzenlendi** veya **Tahsil edilemedi**) satırı açıldı
 
 | Düğme | Ne zaman görünür | Ne yapar |
 |---|---|---|
-| **Faturayı görüntüle ve öde** | Fatura kesilmişse | Faturayı yeni sekmede açar. Kartla, gerekirse 3-D Secure doğrulamasıyla ödeyebilir, PDF'i indirebilirsiniz. Ödenmiş ekstrelerde düğmenin adı **Faturayı görüntüle**'dir. |
+| **Öde** | Fatura kesilmişse | Faturayı yeni sekmede açar. Kartla, gerekirse 3-D Secure doğrulamasıyla ödeyebilir, PDF'i indirebilirsiniz. Ödenmiş ekstrelerde düğmenin adı **Faturayı görüntüle**'dir. |
 | **Bakiyeden öde ({amount})** | Fatura kesilmişse ve **Yüklenen bakiye**niz varsa | Faturayı bakiyeniz düşülerek yeniden düzenler. Bakiye tutarın tamamını karşılarsa "Bakiyenizden ödendi. Bu ekstrede ödenecek bir şey kalmadı." mesajı çıkar. |
-| **Şimdi öde** | Ekstre borçlu ama faturası henüz kesilmemişse | Faturayı keser; bakiyeniz varsa otomatik uygulanır. Ardından "Faturanız hazır. Ödemek için "Faturayı görüntüle ve öde" düğmesini kullanın." mesajı çıkar. |
+| **Şimdi öde** | Ekstre borçlu ama faturası henüz kesilmemişse | Faturayı keser; bakiyeniz varsa otomatik uygulanır. Ardından "Faturanız hazır. Ödemek için satırındaki "Öde" düğmesini kullanın." mesajı çıkar. |
 
 > **Not:** **Şimdi öde** fatura profilinizde adres eksikse çalışmaz; konsol sizi **Fatura Profili** sayfasına götürür.
 
-> **Uyarı:** Kesilmiş bir faturası olan ekstreyi, cüzdana sonradan yüklediğiniz bakiye kendiliğinden kapatmaz. Böyle bir ekstreyi **Bakiyeden öde** ya da **Faturayı görüntüle ve öde** ile ödeyin. Açık faturanız varken bakiye yüklerseniz yükleme penceresi de bunu hatırlatır.
+> **Not:** Açık faturanız varken yüklediğiniz bakiye, ödeme tamamlandıktan genelde birkaç dakika (bazen bir saate kadar) sonra açık faturalarınıza, en eskisinden başlayarak otomatik uygulanır; yükleme penceresi de bunu söyler. Artan tutar gelecek ekstrelerinize sayılır. **Bakiyeden öde** aynı işi tek bir ekstre için hemen yapar. Kart itirazındaki ya da faturası ekibimizce düzenlenmiş bir ekstre bu yolla ödenmez; böyle bir ekstreniz varsa yükleme penceresi bunu söyler. Ekstreyi açıp oradan ödersiniz; ödeme seçeneği çıkmazsa (örneğin itirazdaki bir ekstrede) destekle iletişime geçin.
 
 ---
 
@@ -142,7 +142,7 @@ Bakiye yüklemeden önce **Fatura Profili** sayfasındaki adresin eksiksiz olmas
 5. Yeni kart seçtiyseniz kart bilgilerini girin, ardından **{amount} öde**'ye tıklayın. Bankanız isterse 3-D Secure doğrulamasını tamamlayın.
 6. Ödeme tamamlanınca "**{amount} yüklendi**" ve **Yeni bakiye** görünür. Ödemenin onaylanması uzun sürerse **Ödeme alındı** mesajı çıkar; bakiye ödeme tamamlandığında kendiliğinden görünür, sizden başka bir işlem beklenmez.
 
-Yükleme işleminin kendisinden ayrıca vergi alınmaz; yüklenen tutar gelecek ekstrelerinizde vergi sonrası tutara uygulanır. Yüklemeler hesap seviyenizi de yükseltir (bkz. **Harcama Limiti ve Hesap Seviyeleri** bölümü).
+Yükleme işleminin kendisinden ayrıca vergi alınmaz; yüklenen tutar vergi sonrası tutara, önce faturası açık olan ekstrelere, sonra gelecek ekstrelerinize uygulanır. Yüklemeler hesap seviyenizi de yükseltir (bkz. **Harcama Limiti ve Hesap Seviyeleri** bölümü).
 
 "Önce bir ödeme yöntemi ekleyin: bakiye yükleme için fatura hesabı gerekir ve bu hesap, Hesabım → Faturalandırma bölümünde ilk kartınızı kaydettiğinizde oluşturulur." hatasını görürseniz önce **Hesap → Ödeme Yöntemleri** sayfasından bir kart ekleyin.
 
@@ -313,18 +313,18 @@ Fatura adresiniz eksik olduğu için faturası kesilemeyen bir ekstre de, oluşt
 Ödemesiz dönem **14 gün** sürer. Bu sürenin sonunda gecikmiş ekstre hâlâ ödenmemişse organizasyon askıya alınır:
 
 - Tüm servisleriniz uyku moduna alınır ve PostgreSQL veritabanlarınız durdurulur.
-- Konsolda değişiklik yapılamaz; her şeyi görüntüleyebilirsiniz. Ekstre ödeme, kart ekleme ve fatura profilini düzenleme açık kalır.
+- Konsolda değişiklik yapılamaz; her şeyi görüntüleyebilirsiniz. Ekstre ödeme, bakiye yükleme, kart ekleme ve fatura profilini düzenleme açık kalır.
 - Konsolun üstünde **Ödenmemiş faturalar nedeniyle hesabınız askıya alındı** uyarısı görünür.
 
 ### Hesabı geri açmak
 
 1. **Hesap → Ekstreler** sayfasında **Tahsil edilemedi** durumundaki ekstreyi açın.
 2. Kartınız geçersizse önce **Hesap → Ödeme Yöntemleri** sayfasından yeni bir kart ekleyin.
-3. **Faturayı görüntüle ve öde** ile kartla ödeyin ya da yüklenmiş bakiyeniz varsa **Bakiyeden öde**'yi kullanın.
+3. **Öde** ile kartla ödeyin ya da **Hesap → Cüzdan** sayfasından bakiye yükleyin: ödeme tamamlanınca bakiye açık ekstreye otomatik uygulanır. Ekstre kart itirazındaysa ya da faturası ekibimizce düzenlendiyse ekstreyi açıp oradan ödeyin; ödeme seçeneği çıkmazsa destekle iletişime geçin. Zaten yüklenmiş bakiyenizi hemen kullanmak için **Bakiyeden öde**'ye tıklayın.
 
 Gecikmiş ekstre kalmadığında organizasyon kendiliğinden normale döner. Askıya alma sırasında uyutulan servisler uyandırılır ve durdurulan PostgreSQL veritabanları yeniden başlatılır. Askıdan önce sizin uyuttuğunuz servisler ya da ücretsiz saatleri dolan ücretsiz servisler uykuda kalır.
 
-> **Uyarı:** Bakiye yüklemek, faturası kesilmiş bir ekstreyi kendiliğinden kapatmaz ve hesabı askıdan çıkarmaz. Ekstreyi yukarıdaki adımlarla ödeyin.
+> **Not:** Yüklediğiniz bakiye açık ekstrenin yalnız bir kısmını karşılıyorsa kalanı borç olarak durur; kartınızdan çekilir ya da **Öde** ile ödeyebilirsiniz. Tek başına tahsil edilemeyecek kadar küçük bir kalan ise sonraki faturanıza eklenir; ekstre o zamana ya da yeniden bakiye yükleyene kadar açık kalır.
 
 ---
 
