@@ -12,7 +12,7 @@ Komuta servislerinizi Git reponuzdaki koddan build eder ve oluşan imajı bir ko
 |---|---|
 | **Git Sağlayıcıları** | GitHub, GitLab ve Azure DevOps kartları. Her kartta **Bağlan** düğmesi ve o sağlayıcıdaki bağlı hesaplar bulunur. |
 | **Konteyner Registry'leri** | Kullanabildiğiniz kayıt defterleri ve yenisini eklemek için **Ekle** düğmesi. |
-| **GitHub App Kurulumları** | Komuta App'in kurulu olduğu GitHub hesapları ve organizasyonları. |
+| **GitHub App Kurulumları** | Komuta App'in kurulu olduğu GitHub hesapları ve organizasyonları, ayrıca **Canlıya çıkışları GitHub'a bildir** ayarı. |
 | **GitLab otomatik dağıtım** / **Azure DevOps otomatik dağıtım** | Push ile yeniden dağıtılan projeler ve repolar. Yalnızca o sağlayıcıda bağlı bir hesabınız varsa görünür. |
 
 Bağlı her hesap, sağlayıcı kartında bir etiket olarak listelenir. Etiketteki **Kuruluş** veya **Kullanıcı** rozeti hesabın organizasyon mu kişisel hesap mı olduğunu gösterir. Sayfa başlığındaki rozetler toplam bağlantı, Git hesabı ve registry sayısını özetler.
@@ -32,6 +32,7 @@ GitHub ve Azure DevOps bağlantılarında etikete tıklayınca **Depolar** panel
 | Listelenen repolar | Kurulumun erişebildiği repolar | Token sahibinin üyesi olduğu projeler | Organizasyonda token'ın görebildiği repolar |
 | Push ile otomatik dağıtım | Kurulumun kapsadığı her repo için hazır | Proje başına bir webhook; servis dağıtılırken kurulur | Repo başına bir abonelik; servis dağıtılırken kurulur |
 | Token yenileme | Gerekmez | **Tokenı güncelle** | **Token'ı güncelle** |
+| Canlıya çıkışın geri bildirilmesi | İsteğe bağlı: [Canlıya Çıkışları GitHub'a Bildirmek](#canlıya-çıkışları-githuba-bildirmek) | Yok | Yok |
 
 ---
 
@@ -80,6 +81,61 @@ Kurulumu kaldırıp yeniden kurmak (Komuta'da kaldırmak ya da uygulamayı GitHu
 > **Uyarı:** Önceki kurulumla oluşturduğunuz servisler eski bağlantıda kalır ve yeni bağlantıya kendiliğinden geçmez. Bu servislerin sonraki build'leri kodu çekemez ve otomatik dağıtımları çalışmaz. Konsolda bir servisi başka bir Git bağlantısına taşıyan bir ekran yoktur. Repo eklemek veya çıkarmak için kurulumu kaldırmayın, **GitHub'da Yapılandır**'ı kullanın. Bu durumla karşılaştıysanız [destek talebi](support-tickets.md) açın.
 
 Kart **GitHub'da kaldırıldı** gösteriyorsa **Yeniden bağla** kurulum akışını baştan başlatır. Bu da yeni bir bağlantı oluşturur; yukarıdaki uyarı burada da geçerlidir.
+
+### Canlıya Çıkışları GitHub'a Bildirmek
+
+GitHub'a yapılan bir push'tan derlenen sürüm canlıya çıktığında Komuta bunu repoya bildirebilir. Böylece pull request'teki kişiler, değişikliklerinin kullanıcılara ulaştığını Komuta'yı açmadan görür. Varsayılan olarak kapalıdır. Organizasyon için bir kez açarsınız; Komuta App üzerinden bağlanan tüm repolar için geçerli olur.
+
+Komuta iki şey yazar:
+
+| Nereye | Ne |
+|---|---|
+| Deploy'un canlıya çıkardığı her birleştirilmiş pull request | Komuta App'ten bir yorum: "🚀 **api** in **shop** is live on Komuta with this pull request." Ardından commit, servisin adresi (varsa), canlıya çıkış zamanı (UTC) ve **Open in Komuta** bağlantısı gelir. |
+| Repo | Canlı commit için `<servis> – <proje> (Komuta)` adlı ortamda bir GitHub deployment kaydı, örneğin `api – shop (Komuta)`. Reponun **Deployments** listesinde görünür; servisin adresi varsa ona bağlanır. |
+
+GitHub, birleştirilmiş bir commit'in deployment kaydını pull request'in kendisinde göstermez; orada görünen yorumdur. Yorumlar, konsolun dilinden bağımsız olarak her zaman İngilizcedir.
+
+#### Ayarı Açmak
+
+1. [Entegrasyonlar](https://console.komuta.io/integrations) sayfasında, **GitHub App Kurulumları** bölümündeki kurulum kartlarının altında **Canlıya çıkışları GitHub'a bildir** satırını bulun. Satır, organizasyonda bir GitHub App kurulumu olduğunda görünür.
+2. Anahtarı açın. **Canlıya çıkışlar GitHub'a bildirilsin mi?** penceresi, Komuta'nın repolarınıza neler yazacağını listeler.
+3. **Aç**'a tıklayın. "Canlıya çıkışlar artık GitHub'a bildirilecek" mesajı çıkar.
+
+Ayarı değiştirmek için **Ayarları Yönet** izni gerekir; bu izin yoksa anahtar değiştirilemez. Bildirimleri durdurmak için anahtarı kapatın; onay sorulmaz. Sonraki deploy'lar artık bildirilmez; GitHub'a yazılmış yorumlar ve deployment kayıtları yerinde kalır.
+
+#### Hangi Pull Request'lere Yorum Yazılır
+
+Bir deploy, canlıya çıkardığı commit'ler arasındaki birleştirilmiş pull request'lere yorum yazar; yani daha önce canlıda olan commit ile yenisi arasındaki commit'lere bakar. Bu commit'lerin en yeni 20'si incelenir ve en fazla 10 pull request'e yorum yazılır.
+
+- Kendi push'u deploy edilmeyen bir pull request, örneğin build'i başarısız olduysa ya da bekleme süresi içinde geldiyse, yorumunu onu canlıya çıkaran sonraki deploy'da alır.
+- Reponun bir bölümünden derlenen servis, yalnızca o bölümde dosya değiştiren pull request'lere yorum yazar. Bölüm, [Otomatik Dağıtım](service-auto-deploy.md)'ın hangi push'ların servisi dağıtacağına karar verdiği gibi belirlenir: dahil edilecek ve hariç tutulacak yol desenleri; dahil edilecek desen yoksa yerine Dockerfile context'i kullanılır. Bir monorepoda yalnızca frontend'i değiştiren pull request'e API servisi yorum yazmaz.
+- Servisin bildirilen ilk deploy'unda ve daha önce canlıda olan commit yeni commit'in geçmişinde yoksa (örneğin servis branch değiştirdiyse) yalnızca o build'deki push'lar sayılır.
+- Her servis bir pull request'e tek yorum yazar. Sonraki bir deploy aynı pull request'i yeniden bildirirse Komuta yeni yorum eklemek yerine o yorumu günceller. Aynı repodan derlenen iki servis ayrı ayrı yorum yazar.
+
+#### Bildirilmeyen Durumlar
+
+- Build, GitHub'a yapılan bir push'la başlamadı. Yalnızca konsoldan ya da CI'dan başlattığınız bir deploy bildirilmez.
+- Yeni sürüm canlıya çıkmadı: rollout başarısız oldu, geri alındı ya da trafiğe başka bir sürüm hizmet veriyor. Komuta yalnızca trafiğe gerçekten hizmet veren sürümü bildirir.
+- Ayar kapalı.
+- Repo GitLab'da ya da Azure DevOps'ta. Bu özellik yalnızca GitHub içindir.
+
+#### Deployments İzni
+
+Yorumlar, Komuta App'in mevcut izinleriyle çalışır. GitHub deployment kayıtları için App'in ayrıca **Deployments** iznine (okuma ve yazma) ihtiyacı vardır. Komuta yeni bir izin istediğinde GitHub her kurulumun sahiplerine e-posta gönderir ve izni kurulumun ayar sayfasında onaylamalarını ister; bu sayfayı kurulum kartındaki **GitHub'da Yapılandır** açar. Bir organizasyonda izni yalnızca organizasyon sahibi (owner) onaylayabilir. Aynı istekte **Checks** izni (okuma ve yazma) de yer alır; Komuta bu izni henüz kullanmıyor.
+
+İzin onaylanana kadar Komuta yalnızca yorum yazar. Deployment kayıtları onaydan sonraki ilk deploy'la başlar; Komuta'da bir şey değiştirmeniz gerekmez.
+
+#### GitHub İş Akışlarınıza Etkisi
+
+Komuta'nın yorumları ve deployment kayıtları standart GitHub olaylarıdır ve Komuta App tarafından `komuta-app[bot]` adıyla oluşturulur. Bir iş akışının `GITHUB_TOKEN`'ıyla yapılan değişikliklerin aksine, reponuzda `deployment`, `deployment_status` ya da `issue_comment` olayıyla çalışan iş akışlarını başlatırlar. Böyle bir iş akışının bunlar için çalışmaması gerekiyorsa (örneğin her `deployment` olayında dağıtım yapan bir iş akışı), Komuta'nın olaylarını bir koşulla atlayın:
+
+```yaml
+jobs:
+  deploy:
+    if: github.actor != 'komuta-app[bot]'
+```
+
+Komuta metni değişmeyen bir yorumu yeniden düzenlemez ve canlı olarak işaretlenmiş bir deployment kaydını yeniden yazmaz; bu yüzden yeniden denemeler iş akışlarınızı tekrar başlatmaz.
 
 ---
 

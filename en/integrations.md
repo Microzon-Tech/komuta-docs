@@ -12,7 +12,7 @@ You need to connect a GitHub, GitLab or Azure DevOps account before your first s
 |---|---|
 | **Git Providers** | The GitHub, GitLab and Azure DevOps cards. Each card has a **Connect** button and lists the accounts connected for that provider. |
 | **Container Registries** | The registries you can use, and an **Add** button for a new one. |
-| **GitHub App Installations** | The GitHub accounts and organizations the Komuta App is installed on. |
+| **GitHub App Installations** | The GitHub accounts and organizations the Komuta App is installed on, and the **Report live deploys on GitHub** setting. |
 | **GitLab auto-deploy** / **Azure DevOps auto-deploy** | The projects and repositories that redeploy on push. Shown only when you have a connected account for that provider. |
 
 Every connected account appears as a chip on its provider card. The **Org** or **User** badge on the chip tells you whether it is an organization or a personal account. The badges in the page header sum up the number of connections, Git accounts and registries.
@@ -32,6 +32,7 @@ For GitHub and Azure DevOps connections, clicking the chip opens the **Repositor
 | Repositories listed | Repositories the installation can reach | Projects the token owner is a member of | Repositories in the organization the token can see |
 | Auto-deploy on push | Ready for every repository the installation covers | One webhook per project, set up when a service is deployed | One subscription per repository, set up when a service is deployed |
 | Token renewal | Not needed | **Update token** | **Update token** |
+| Live deploys reported back | Optional: [Deploy Reports on GitHub](#deploy-reports-on-github) | Not available | Not available |
 
 ---
 
@@ -80,6 +81,61 @@ Removing the installation and installing it again (removing it in Komuta, or del
 > **Warning:** Services you created with the previous installation stay on the old connection and do not move to the new one by themselves. Their next builds cannot pull the code and their auto-deploy stops working. The console has no screen that moves a service to another Git connection. To add or remove repositories, don't remove the installation; use **Configure on GitHub**. If you are already in this situation, open a [support ticket](support-tickets.md).
 
 If a card shows **Disconnected on GitHub**, **Reconnect** starts the installation flow again. This also creates a new connection, so the warning above applies here too.
+
+### Deploy Reports on GitHub
+
+When a version built from a push to GitHub goes live, Komuta can report it back to the repository, so the people on a pull request see when their change reached users without opening Komuta. It is off by default. You turn it on once for the organization, and it then covers every repository connected through the Komuta App.
+
+Komuta writes two things:
+
+| Where | What |
+|---|---|
+| Each merged pull request the deploy put live | A comment from the Komuta App: "🚀 **api** in **shop** is live on Komuta with this pull request.", followed by the commit, the service's address (if it has one), the time it went live in UTC and an **Open in Komuta** link. |
+| The repository | A GitHub deployment of the live commit in an environment named `<service> – <project> (Komuta)`, for example `api – shop (Komuta)`. It appears in the repository's **Deployments** list and links to the service's address when it has one. |
+
+GitHub does not show a deployment of a merged commit on the pull request itself, so the comment is what people see there. Comments are always in English, whatever language the console uses.
+
+#### Turning It On
+
+1. On the [Integrations](https://console.komuta.io/integrations) page, find **Report live deploys on GitHub** under the installation cards in the **GitHub App Installations** section. The row appears once the organization has a GitHub App installation.
+2. Turn on the switch. The **Turn on deploy reports on GitHub?** window lists what Komuta will write to your repositories.
+3. Click **Turn on**. "Deploy reports on GitHub turned on" appears.
+
+Changing the setting needs the **Manage Settings** permission; without it the switch can't be changed. To stop the reports, turn the switch off; no confirmation is asked. Later deploys are no longer reported, and the comments and deployments already written stay on GitHub.
+
+#### Which Pull Requests Get a Comment
+
+A deploy comments on the merged pull requests among the commits it put live, that is, the commits between the one that was live before and the new one. It looks at the newest 20 of those commits and comments on at most 10 pull requests.
+
+- A pull request whose own push didn't deploy, for example because its build failed or it arrived within the debounce interval, gets its comment when a later deploy puts it live.
+- A service built from part of the repository comments only on pull requests that changed a file in that part. Its part is decided the way [Auto Deploy](service-auto-deploy.md) decides which pushes deploy it: its include and exclude path patterns, with the Dockerfile context standing in when no include pattern is set. In a monorepo, a pull request that only changes the frontend gets no comment from the API service.
+- On a service's first reported deploy, and when the commit that was live before isn't in the new commit's history (for example after the service changed branch), only the pushes in that build count.
+- Each service writes one comment per pull request. If a later deploy reports the same pull request again, Komuta updates that comment instead of adding another. Two services built from the same repository each write their own comment.
+
+#### When Nothing Is Reported
+
+- The build wasn't started by a push to GitHub. A deploy you start only from the console or from CI is not reported.
+- The new version didn't go live: the rollout failed, it was rolled back, or another version is serving traffic. Komuta reports only the version that actually serves traffic.
+- The setting is off.
+- The repository is on GitLab or Azure DevOps. Deploy reports are for GitHub only.
+
+#### The Deployments Permission
+
+Comments work with the Komuta App's current permissions. GitHub deployments also need the App's **Deployments** permission (read and write). When Komuta asks for a new permission, GitHub emails the owners of each installation and asks them to accept it on the installation's settings page, which **Configure on GitHub** on the installation card opens. On an organization, only an organization owner can accept it. The same request also lists **Checks** (read and write), which Komuta doesn't use yet.
+
+Until the permission is accepted, Komuta writes only the comments. Deployments start with the first deploy after it is accepted; nothing needs to change in Komuta.
+
+#### Effect on Your GitHub Workflows
+
+Komuta's comments and deployments are ordinary GitHub events, made by the Komuta App as `komuta-app[bot]`. Unlike changes made with a workflow's `GITHUB_TOKEN`, they start the workflows in your repository that run on `deployment`, `deployment_status` or `issue_comment`. If such a workflow shouldn't run for them, for example one that deploys on every `deployment` event, skip Komuta's events with a condition:
+
+```yaml
+jobs:
+  deploy:
+    if: github.actor != 'komuta-app[bot]'
+```
+
+Komuta doesn't edit a comment whose text is unchanged and doesn't record a deployment that is already marked live, so retries don't start your workflows again.
 
 ---
 

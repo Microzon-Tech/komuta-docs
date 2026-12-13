@@ -72,3 +72,4 @@ The decision made for every incoming push is logged along with its commit. If an
 - [Pipelines](service-pipeline-guide.md) — The build and release process for a triggered deployment.
 - [Deployment History](service-deployment-history.md) — Released versions and rollback.
 - [Service Dashboard](service-dashboard.md) — Changing the branch the service tracks.
+- [Deploy Reports on GitHub](integrations.md#deploy-reports-on-github) — Showing on GitHub pull requests when a pushed change goes live.
