@@ -121,7 +121,7 @@ Bir deploy, canlıya çıkardığı commit'ler arasındaki birleştirilmiş pull
 
 #### Deployments İzni
 
-Yorumlar, Komuta App'in mevcut izinleriyle çalışır. GitHub deployment kayıtları için App'in ayrıca **Deployments** iznine (okuma ve yazma) ihtiyacı vardır. Komuta yeni bir izin istediğinde GitHub her kurulumun sahiplerine e-posta gönderir ve izni kurulumun ayar sayfasında onaylamalarını ister; bu sayfayı kurulum kartındaki **GitHub'da Yapılandır** açar. Bir organizasyonda izni yalnızca organizasyon sahibi (owner) onaylayabilir. Aynı istekte **Checks** izni (okuma ve yazma) de yer alır; Komuta bu izni henüz kullanmıyor.
+Yorumlar, Komuta App'in mevcut izinleriyle çalışır. GitHub deployment kayıtları için App'in ayrıca **Deployments** iznine (okuma ve yazma) ihtiyacı vardır. Komuta yeni bir izin istediğinde GitHub her kurulumun sahiplerine e-posta gönderir ve izni kurulumun ayar sayfasında onaylamalarını ister; bu sayfayı kurulum kartındaki **GitHub'da Yapılandır** açar. Bir organizasyonda izni yalnızca organizasyon sahibi (owner) onaylayabilir.
 
 İzin onaylanana kadar Komuta yalnızca yorum yazar. Deployment kayıtları onaydan sonraki ilk deploy'la başlar; Komuta'da bir şey değiştirmeniz gerekmez.
 

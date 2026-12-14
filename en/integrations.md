@@ -121,7 +121,7 @@ A deploy comments on the merged pull requests among the commits it put live, tha
 
 #### The Deployments Permission
 
-Comments work with the Komuta App's current permissions. GitHub deployments also need the App's **Deployments** permission (read and write). When Komuta asks for a new permission, GitHub emails the owners of each installation and asks them to accept it on the installation's settings page, which **Configure on GitHub** on the installation card opens. On an organization, only an organization owner can accept it. The same request also lists **Checks** (read and write), which Komuta doesn't use yet.
+Comments work with the Komuta App's current permissions. GitHub deployments also need the App's **Deployments** permission (read and write). When Komuta asks for a new permission, GitHub emails the owners of each installation and asks them to accept it on the installation's settings page, which **Configure on GitHub** on the installation card opens. On an organization, only an organization owner can accept it.
 
 Until the permission is accepted, Komuta writes only the comments. Deployments start with the first deploy after it is accepted; nothing needs to change in Komuta.
 
