@@ -8,7 +8,7 @@ To set it up, visit: [https://www.komuta.io/docs/mcp/mcp-setup](https://www.komu
 
 ## How Many Tools Are There?
 
-Komuta MCP offers **325 tools**, all listed below by category.
+Komuta MCP offers **328 tools**, all listed below by category.
 
 Not all of these tools are used at once. The assistant first works out which task your request belongs to (`komuta_select_workflow`) and then proceeds only with that task's tools.
 
@@ -260,6 +260,16 @@ New services are published with a Stack: the `komuta.yaml` at the repo root is v
 | `komuta_set_organization_access_sharing` | Turns sharing outside the organization on or off. |
 | `komuta_list_organization_access_identity_providers` | Lists the organization's identity providers. |
 | `komuta_get_access_identity_keys` | Returns the keys an app uses to verify the visitor's identity. |
+
+## Static Outbound IP Tools (3)
+
+| Tool | Description |
+|---|---|
+| `komuta_get_static_egress` | Returns the state of the organization's static outbound IP or of one service's switch: the exit, the address, the monthly fee, the own server's connection and the use. |
+| `komuta_set_static_egress` | Changes the organization's exit: moves to a Komuta address or to its own server, turns the exit off, releases the address, creates the install command for its own server or disconnects that server. Works with your approval; shows the fee first for a step that adds one. |
+| `komuta_set_service_static_egress` | Turns one service's switch on or off, or renews its proxy password. Each redeploys the service; works with your approval. |
+
+Details: [Static Outbound IP](static-outbound-ip.md).
 
 ## Job Tools (8)
 
