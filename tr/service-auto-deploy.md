@@ -72,3 +72,4 @@ Gelen her push için verilen karar commit'iyle birlikte kaydedilir. Beklenen bir
 - [Pipeline'lar](service-pipeline-guide.md) — Tetiklenen dağıtımın derleme ve yayınlama süreci.
 - [Dağıtım Geçmişi](service-deployment-history.md) — Yayına alınan sürümler ve geri alma.
 - [Servis Dashboard](service-dashboard.md) — Servisin takip ettiği branch'i değiştirme.
+- [Canlıya Çıkışları GitHub'a Bildirmek](integrations.md#canlıya-çıkışları-githuba-bildirmek) — Push edilen değişiklik canlıya çıkınca bunu GitHub pull request'lerinde göstermek.
