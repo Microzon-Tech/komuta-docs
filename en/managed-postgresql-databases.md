@@ -218,7 +218,7 @@ If the scan can't run or finds no personal data in its sample, the copy still pa
 
 **The copy stays usable**
 
-- The same value gets the same fake value in every table of the copy, so relations between tables, foreign keys and joins keep working.
+- The same value gets the same fake value in every table of the copy, so relations between tables, foreign keys and joins keep working. Columns joined by a foreign key are masked alike, even one the scan didn't list; if one of them is emptied, all of them are.
 - A unique column stays unique. Phone and card numbers, national IDs and Turkish IBANs stay valid, so the application's validation works with the fake data too. A name or address column that must be unique gets a value such as `<kind>_<code>` instead of a fake name.
 - Table triggers don't run during masking; nothing is written to audit tables.
 
@@ -235,6 +235,7 @@ If the scan can't run or finds no personal data in its sample, the copy still pa
 - Names written inside prose, landline and foreign phone numbers and non-Turkish IBANs aren't found; such text columns can be cleared with **Empty**.
 - Large objects are copied as they are; the dialog shows how many the database holds.
 - Columns set to **Keep as is** arrive with their source values.
+- If a column set to **Keep as is** is joined by a foreign key to a column that is masked, the copy fails; keep both or mask both.
 - Masking adds time in proportion to the number of masked rows. While it runs, the instance that gets the copy needs free disk for one more copy of the largest masked table (its rows, without indexes). In a measurement, a table of one million rows and 290 MB with its indexes needed 135 MB more than a copy without masking, and masking wrote about 240 MB of WAL. If there isn't enough room, the copy fails.
 - If the instance's scheduled full backup runs while the copy is written, that backup may hold the new database unmasked. Such a backup is deleted when its retention period ends.
 - A `CHECK` constraint that rejects the fake values, or a materialized view whose query fails on them, fails the copy.

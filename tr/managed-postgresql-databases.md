@@ -218,7 +218,7 @@ Tarama çalışamazsa ya da örnekte kişisel veri bulamazsa kopya yine maskelem
 
 **Kopya kullanılabilir kalır:**
 
-- Aynı değer kopyanın her tablosunda aynı sahte değeri alır; tablolar arası ilişkiler, yabancı anahtarlar ve join'ler çalışmaya devam eder.
+- Aynı değer kopyanın her tablosunda aynı sahte değeri alır; tablolar arası ilişkiler, yabancı anahtarlar ve join'ler çalışmaya devam eder. Yabancı anahtarla bağlı sütunlar, taramanın listelemediği biri dahil, aynı biçimde maskelenir; biri boşaltılırsa hepsi boşaltılır.
 - Benzersiz bir sütun benzersiz kalır. Telefon ve kart numaraları, T.C. kimlik numaraları ve TR IBAN'lar geçerli kalır; böylece uygulamanın doğrulamaları sahte verilerle de çalışır. Benzersiz olması gereken bir isim ya da adres sütunu, sahte isim yerine `<tür>_<kod>` biçiminde bir değer alır.
 - Maskeleme sırasında tablolardaki tetikleyiciler (trigger) çalışmaz; denetim tablolarına kayıt düşmez.
 
@@ -235,6 +235,7 @@ Tarama çalışamazsa ya da örnekte kişisel veri bulamazsa kopya yine maskelem
 - Düz yazı içinde geçen isimler, sabit hat ve yurt dışı telefon numaraları ve TR dışı IBAN'lar bulunamaz; bu tür metin alanlarını **Boşalt** ile silebilirsiniz.
 - Büyük nesneler (large object) olduğu gibi kopyalanır; pencere veritabanında kaç tane olduğunu gösterir.
 - **Olduğu gibi bırak** seçilen sütunlar kaynaktaki değerleriyle gelir.
+- **Olduğu gibi bırak** seçilen bir sütun, maskelenen bir sütuna yabancı anahtarla bağlıysa kopyalama başarısız olur; ikisini de bırakın ya da ikisini de maskeleyin.
 - Maskeleme, kopyalama süresine maskelenen satır sayısıyla orantılı bir süre ekler. Sürerken kopyayı alan instance'ta en büyük maskelenen tablonun bir kopyası kadar (indeksleri hariç, yalnız satırları) boş disk gerekir. Ölçümde bir milyon satırlık, indeksleriyle 290 MB'lık bir tablo, maskesiz kopyaya göre 135 MB fazla yer istedi ve maskeleme yaklaşık 240 MB WAL yazdı. Yer yetmezse kopyalama başarısız olur.
 - Kopya yazılırken instance'ın zamanlanmış tam yedeği alınırsa, o yedek yeni veritabanının maskelenmemiş hâlini içerebilir. Böyle bir yedek, saklama süresi dolunca silinir.
 - Sahte değeri reddeden bir `CHECK` kısıtı ya da sorgusu sahte değerlerde hata veren bir materialized view varsa kopyalama başarısız olur.
