@@ -193,7 +193,8 @@ Geliştirme, test, dışarıdan bir ekip ya da bir yapay zekâ aracı için alı
 1. Kopyalama penceresinde **Kişisel verileri maskele** anahtarını açın. Ücretsiz tarama kendiliğinden başlar.
 2. Tarama kaynak veritabanındaki her tablodan bir örnek okur ve kişisel veri bulunan sütunları tablo tablo, veri türüyle birlikte listeler. Tarama yalnız okur ve hiçbir değeri göstermez. Tarama sırasında meşgul olan ya da taramanın sınırını aşan tablolar listede yer almaz; kopya onları da okur ve maskeler.
 3. Her sütun için seçim yapın: **Maskele** (varsayılan), **Olduğu gibi bırak** ya da **Boşalt**. Bir kopyada en çok 40 sütun olduğu gibi bırakılabilir ya da boşaltılabilir.
-4. **Veritabanını kopyala** deyin. Kopyalama panelinde **Kişisel veriler maskeli** etiketi görünür.
+4. İsterseniz ekibinizin hesaplarını gerçek bırakın; böylece kopyaya giriş yapabilirler (bkz. [Hesapları gerçek bırakma](#hesapları-gerçek-bırakma)).
+5. **Veritabanını kopyala** deyin. Kopyalama panelinde **Kişisel veriler maskeli** etiketi görünür.
 
 Tarama çalışamazsa ya da örnekte kişisel veri bulamazsa kopya yine maskeleme adımından geçer; kopya sütunları kendisi yeniden bulur.
 
@@ -239,6 +240,30 @@ Tarama çalışamazsa ya da örnekte kişisel veri bulamazsa kopya yine maskelem
 - Maskeleme, kopyalama süresine maskelenen satır sayısıyla orantılı bir süre ekler. Sürerken kopyayı alan instance'ta en büyük maskelenen tablonun bir kopyası kadar (indeksleri hariç, yalnız satırları) boş disk gerekir. Ölçümde bir milyon satırlık, indeksleriyle 290 MB'lık bir tablo, maskesiz kopyaya göre 135 MB fazla yer istedi ve maskeleme yaklaşık 240 MB WAL yazdı. Yer yetmezse kopyalama başarısız olur.
 - Kopya yazılırken instance'ın zamanlanmış tam yedeği alınırsa, o yedek yeni veritabanının maskelenmemiş hâlini içerebilir. Böyle bir yedek, saklama süresi dolunca silinir.
 - Sahte değeri reddeden bir `CHECK` kısıtı ya da sorgusu sahte değerlerde hata veren bir materialized view varsa kopyalama başarısız olur.
+
+### Hesapları gerçek bırakma
+
+Tamamen maskelenmiş bir kopyaya kimse giriş yapamaz: bütün e-posta adresleri ve kullanıcı adları sahtedir. Kopyalama penceresindeki **Gerçek kalacak hesaplar** bölümünde olduğu gibi kalacak hesapları seçin; böylece ekibiniz kopyaya kendi hesabıyla girer. Bu adım isteğe bağlıdır.
+
+- **E-posta alan adı:** şirketinizin alan adını, örneğin `sirket.com`, yazın ve **Ekle** deyin. Taramanın bulduğu e-posta ve kullanıcı adı sütunlarındaki bütün adresleri bu alan adlarından birinde olan her kayıt gerçek kalır. En çok 10 alan adı. gmail.com, outlook.com ya da yandex.com gibi herkese açık e-posta sağlayıcıları, ülke alan adlarıyla birlikte, seçilemez; müşterileriniz de bunları kullanır. O hesapları anahtarlarıyla seçin.
+- **Anahtarla kayıtlar:** bir tablo seçin ve birincil anahtarının değerlerini virgülle ayırarak yazın; örneğin test kullanıcılarınızın id'leri. Taramanın kişisel veri bulduğu tablolardan birincil anahtarı tek sütun olanlar listelenir. Toplam en çok 50 anahtar, her biri en çok 128 karakter.
+
+**Gerçek kalanlar:**
+
+- Seçilen hesapların e-posta adresleri, kullanıcı adları, telefon numaraları, kimlik numaraları, IBAN'ları ve kart numaraları; kendi kayıtlarında ve aynı değerin kopyada geçtiği her yerde.
+- Yalnız onlara ait kayıtlar, örneğin siparişleri ve adresleri: seçilen bir hesaba yabancı anahtarla bağlı bir kayıt, başka bir kişiye bağlı değilse ve başka birinin e-postasını, kullanıcı adını ya da kimlik numarasını tutmuyorsa gerçek kalır. Başka birini de içeren bir kayıt maskelenir.
+- Şifre özetleri (hash); böylece kopyaya production şifreleriyle girerler. Token'lar, sıfırlama kodları, tek kullanımlık şifreler ve düz metin saklanan şifreler maskelenir.
+- Kişisel veri geçen metin sütunları ve **Boşalt** seçilen sütunlar, seçilen hesaplarda da maskelenir ya da boşaltılır.
+
+**Kopya başlamadan sayılır:**
+
+İlk kural eklenir eklenmez pencere, kuralların kaynakta kaç hesabı (**Hesap**) ve kaç kaydı (**Tutulan kayıt**) gerçek bırakacağını sayar; her tabloyu ve o tablonun kaç kaydının seçilen hesaplara ait olduğunu gösterir. Sayım yalnız okur ve hiçbir değeri göstermez. Bir kopya en çok 100 hesap ve 10.000 kayıt gerçek bırakır; kurallar daha fazlasını tutuyorsa pencere bunu söyler ve kopya başlatılamaz. Kopya maskelemeden önce yeniden sayar: kurallar o ana kadar daha fazlasını tutar olduysa kopyalama başarısız olur ve yeni veritabanı boşaltılır. Çok sayıda tablosu olan bir veritabanında pencere hesap sütunu bulunan ilk 150 tabloyu sayar; kopya hepsini sayar.
+
+Kopyalama paneli, gerçek bırakılan alan adlarını ve anahtarla tutulan kayıt sayısını **Gerçek kalan hesaplar** başlığı altında gösterir.
+
+**Sonraki kopyada aynı seçimler:**
+
+Pencere her veritabanının son maskeli kopyasında yapılan seçimleri hatırlar: alan adları, anahtarlar ve sütun seçimleri. Maskeleme açıldığında **Aynı seçimleri kullan** onları yeniden uygular. Veritabanında artık olmayan bir sütunu ya da anahtar sütununu gösteren seçimler dışarıda bırakılır ve pencere kaç tanesinin bırakıldığını söyler.
 
 ---
 
