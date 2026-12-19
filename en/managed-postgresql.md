@@ -385,25 +385,61 @@ Monitoring rules are set up automatically when the instance is created; no addit
 
 ---
 
-## Importing from a Dump File
+## Importing a Database
 
-**Import from URL** on the **Operations** tab restores a `pg_dump` output into this instance. This is not a merge operation. If the instance has extra databases, the target database is chosen with the **Database** picker (see [Importing into an extra database](managed-postgresql-databases.md#importing-into-an-extra-database)).
+**Import database…** on the **Operations** tab loads a PostgreSQL database into this instance. The source is either a `pg_dump` file at an HTTPS address or a PostgreSQL server outside Komuta. This is not a merge operation. If the instance has extra databases, the target database is chosen with the **Database** picker (see [Importing into an extra database](managed-postgresql-databases.md#importing-into-an-extra-database)).
 
 To copy a database from one of your PostgreSQL instances into a new database, no dump file is needed: see [Copying a Database](managed-postgresql-databases.md#copying-a-database).
 
-> **Warning:** Once the import is confirmed, the target application database is dropped and rebuilt from the dump. All existing data is permanently deleted, and this can't be undone. If the target database isn't empty, confirmation requires typing the instance name.
+> **Warning:** Once the import is confirmed, the target database is dropped and rebuilt from the source. All existing data is permanently deleted, and this can't be undone. To confirm, you type the instance's name when importing into the main database, or the database's name when importing into an extra database.
 
-### Source
+### From a URL
 
-The source is an HTTPS URL pointing to the dump file. Only HTTPS is accepted, and private network addresses are rejected. Compatible sources:
+Choose **HTTPS URL** as the source and give the address of the dump file. Only HTTPS is accepted, and private network addresses are rejected. Compatible sources:
 
 - Heroku Postgres backup URLs (`heroku pg:backups:url`)
 - Pre-signed S3 / GCS / B2 URLs
 - `pg_dump` custom format (`-Fc`) output
 
+### From a PostgreSQL server
+
+Choose **PostgreSQL server** as the source to read the database straight from a server outside Komuta, such as one at another provider or on your own machines. No dump file is needed. Komuta only reads the source; nothing is written to it.
+
+| Field | What to enter |
+|---|---|
+| **Host** | The server's public host name or IP address, without the port, as its certificate names it. |
+| **Port** | 5432 unless the server listens on another port. |
+| **Source database** | The database to read. |
+| **User**, **Password** | A user that can read every table in that database; the database's owner can. |
+| **Connection security** | How the server's certificate is checked; see below. |
+
+The server must:
+
+- be reachable from the internet on a public address. A server on a private network, or one reachable only through a VPN, can't be read.
+- accept the connection without an IP allowlist. Komuta doesn't connect from a fixed IP address, so there is no address you could add to such a list.
+- accept encrypted (TLS) connections. Komuta never reads a server without encryption.
+
+The password is stored encrypted and deleted once the import can no longer use it: when the import completes or is cancelled, and for a failed import once it can no longer be retried.
+
+**Connection security**
+
+| Choice | What is checked |
+|---|---|
+| **Verify the certificate and the host** (default) | The server's certificate must be signed by a public CA, or by the CA you paste, and name the host you entered. |
+| **Verify the certificate only** | The certificate must be signed by the CA you paste; the name in it isn't checked. For a server reached by a name its certificate doesn't carry. |
+| **Encrypt only** | The connection is encrypted, but the server's identity isn't checked: someone on the way could pose as the server. |
+
+If a private CA signed the server's certificate, as with Amazon RDS, download that CA's certificate from the provider and paste it into **CA certificate (PEM)**. **Verify the certificate only** always needs it.
+
+**Supabase:** the direct connection address (`db.<project>.supabase.co`) has only an IPv6 address, which the import can't reach. Use the **Session pooler** details from **Connect** in the Supabase dashboard instead: a host ending in `pooler.supabase.com`, port 5432, and the user `postgres.<project>`.
+
+The database is read once, during the pre-check below; after confirmation that copy is loaded. Changes made on the source after the pre-check aren't included.
+
+With [Komuta MCP](mcp-tools.md), the assistant can start this import too. The source's password then passes through your conversation with the assistant; use a user that only reads, and change its password after the import if you want to keep using it.
+
 ### Compatibility Report
 
-Once a URL is given, a pre-check runs first: the dump is downloaded and inspected, and the source is compared against the target — versions, schemas, extensions, table counts, and any data already sitting in the target. The report produces two kinds of findings:
+Once the source is given, a pre-check runs first: the dump is read and inspected, and the source is compared against the target — versions, schemas, extensions, table counts, and any data already sitting in the target. The report produces two kinds of findings:
 
 - **Blocking** findings reject the import; confirmation doesn't open.
 - **Warnings** allow the operation to proceed, but leave the decision to the user.

@@ -130,13 +130,14 @@ While the instance has an extra database, a **Database** picker appears on the s
 | **Query** tab | Queries and the schema list run in the chosen database. The console is still read-only by default; while **Write mode** is on, statements run as the chosen database's own user (see [SQL Console](managed-postgresql.md#sql-console)). |
 | **Insights** tab | The health snapshot, slow queries, **Reset stats** and the query plan belong to the chosen database. The **Active queries** list shows the whole instance; its **Database** column says which database each query runs in. |
 | **Overview** → **Read-only access** | A user created with **Create user** reads only the chosen database. At most 3 read-only users can be open on an instance at once; this count is the total across all databases. |
-| **Operations** → **Import from URL** | The dump is imported into the chosen database (see [Importing into an extra database](#importing-into-an-extra-database)). |
+| **Operations** → **Import database…** | The import goes into the chosen database (see [Importing into an extra database](#importing-into-an-extra-database)). |
 
 ### Importing into an extra database
 
-[Importing from a dump file](managed-postgresql.md#importing-from-a-dump-file) works on extra databases too:
+[Importing a database](managed-postgresql.md#importing-a-database), from a URL or from a PostgreSQL server, works on extra databases too:
 
-- The chosen database is dropped and rebuilt from the dump; its existing data is permanently deleted. The other databases aren't touched.
+- The chosen database is dropped and rebuilt from the source; its existing data is permanently deleted. The other databases aren't touched.
+- To confirm, you type that database's name.
 - The imported objects are owned by that database's own user.
 
 On every import while the instance has an extra database, even when the target is the main database:

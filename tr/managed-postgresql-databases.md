@@ -130,13 +130,14 @@ Instance'ta ek veritabanı olduğunda aşağıdaki ekranlarda bir **Veritabanı*
 | **Sorgu** sekmesi | Sorgular ve şema listesi seçilen veritabanında çalışır. Konsol yine varsayılan olarak salt-okunurdur; **Yazma modu** açıkken ifadeler seçilen veritabanının kendi kullanıcısıyla çalışır (bkz. [SQL Konsolu](managed-postgresql.md#sql-konsolu)). |
 | **İçgörü** sekmesi | Sağlık özeti, yavaş sorgular, **İstatistikleri sıfırla** ve sorgu planı seçilen veritabanına aittir. **Aktif sorgular** listesi bütün instance'ı gösterir; **Veritabanı** sütunu her sorgunun hangi veritabanında çalıştığını yazar. |
 | **Genel Bakış** → **Salt-okunur erişim** | **Kullanıcı aç** ile açılan kullanıcı yalnız seçilen veritabanını okur. Instance'ta aynı anda en fazla 3 salt-okunur kullanıcı açık olabilir; bu sayı bütün veritabanları için toplamdır. |
-| **İşlemler** → **URL'den içeri al** | Dump seçilen veritabanına aktarılır (bkz. [Ek veritabanına içe aktarma](#ek-veritabanına-içe-aktarma)). |
+| **İşlemler** → **Veritabanını içeri al…** | İçe aktarma seçilen veritabanına yapılır (bkz. [Ek veritabanına içe aktarma](#ek-veritabanına-içe-aktarma)). |
 
 ### Ek veritabanına içe aktarma
 
-[Dump dosyasından içe aktarma](managed-postgresql.md#dump-dosyasından-içe-aktarma) ek veritabanlarında da kullanılabilir:
+[Veritabanı içe aktarma](managed-postgresql.md#veritabanı-içe-aktarma), URL'den de PostgreSQL sunucusundan da, ek veritabanlarında kullanılabilir:
 
-- Seçilen veritabanı düşürülür ve dump'tan yeniden oluşturulur; mevcut verisi kalıcı olarak silinir. Öteki veritabanlarına dokunulmaz.
+- Seçilen veritabanı düşürülür ve kaynaktan yeniden oluşturulur; mevcut verisi kalıcı olarak silinir. Öteki veritabanlarına dokunulmaz.
+- Onay için o veritabanının adı yazılır.
 - İçe aktarılan nesnelerin sahibi o veritabanının kendi kullanıcısı olur.
 
 Instance'ta ek veritabanı varken yapılan her içe aktarmada, hedef ana veritabanı olsa da:

@@ -8,7 +8,7 @@ Kurulum için: [https://www.komuta.io/docs/mcp/mcp-setup](https://www.komuta.io/
 
 ## Kaç Araç Var?
 
-Komuta MCP **325 araç** sunar; hepsi aşağıda kategori kategori listelenmiştir.
+Komuta MCP **326 araç** sunar; hepsi aşağıda kategori kategori listelenmiştir.
 
 Bu kadar aracın hepsi aynı anda kullanılmaz. Asistan önce isteğinizin hangi işe ait olduğunu belirler (`komuta_select_workflow`) ve yalnızca o işin araçlarıyla ilerler.
 
@@ -287,7 +287,7 @@ Yeni servisler Stack ile yayınlanır: repo kökündeki `komuta.yaml` doğrulan�
 | `komuta_get_addon_connection_info` | Addon bağlantı bilgilerini getirir. |
 | `komuta_list_addon_plans` | Yönetilen addon planlarını listeler. |
 
-## Addon Lifecycle Tools (46)
+## Addon Lifecycle Tools (47)
 
 Postgres, DocumentDB, Valkey ve RabbitMQ için aynı işlemler ayrı araçlarla yapılır.
 
@@ -309,7 +309,8 @@ Postgres, DocumentDB, Valkey ve RabbitMQ için aynı işlemler ayrı araçlarla 
 | `komuta_resume_postgres` | Askıya alınan Postgres'i devam ettirir. |
 | `komuta_list_postgres_databases` | Bir Postgres instance'ının veritabanlarını boyutları ve bağlantı paylarıyla listeler. |
 | `komuta_copy_postgres_database` | Bu ya da başka bir Postgres instance'ındaki bir veritabanını yeni bir veritabanına kopyalar. |
-| `komuta_list_postgres_imports` | Bir Postgres instance'ına yapılan kopyalamaları ve dump içe aktarmalarını listeler. |
+| `komuta_import_postgres_from_server` | Komuta dışındaki bir PostgreSQL sunucusundan veritabanı içe aktarır; kaynağın parolası sohbetten geçer. |
+| `komuta_list_postgres_imports` | Bir Postgres instance'ına yapılan kopyalamaları ve içe aktarmaları listeler. |
 | `komuta_get_postgres_import` | Bir kopyalamanın ya da içe aktarmanın ilerlemesini ve kontrol raporunu gösterir. |
 | `komuta_confirm_postgres_import` | Kontrolü bitmiş ve onay bekleyen bir kopyalamayı ya da içe aktarmayı yükler. |
 | `komuta_cancel_postgres_import` | Bitmemiş bir kopyalamayı ya da içe aktarmayı durdurur. |

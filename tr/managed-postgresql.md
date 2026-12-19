@@ -385,25 +385,61 @@ Sağlık snapshot'ında veritabanı boyutu, cache hit oranı, bağlantı sayıs�
 
 ---
 
-## Dump Dosyasından İçe Aktarma
+## Veritabanı İçe Aktarma
 
-**İşlemler** sekmesindeki **URL'den içeri al**, bir `pg_dump` çıktısını bu instance'a geri yükler. Bu bir birleştirme işlemi değildir. Instance'ta ek veritabanı varsa hedef veritabanı **Veritabanı** seçicisinden seçilir (bkz. [Ek veritabanına içe aktarma](managed-postgresql-databases.md#ek-veritabanına-içe-aktarma)).
+**İşlemler** sekmesindeki **Veritabanını içeri al…**, bir PostgreSQL veritabanını bu instance'a yükler. Kaynak ya HTTPS adresindeki bir `pg_dump` dosyası ya da Komuta dışındaki bir PostgreSQL sunucusudur. Bu bir birleştirme işlemi değildir. Instance'ta ek veritabanı varsa hedef veritabanı **Veritabanı** seçicisinden seçilir (bkz. [Ek veritabanına içe aktarma](managed-postgresql-databases.md#ek-veritabanına-içe-aktarma)).
 
 PostgreSQL instance'larınızdan birindeki bir veritabanını yeni bir veritabanına kopyalamak için dump dosyası gerekmez: bkz. [Veritabanını Kopyalama](managed-postgresql-databases.md#veritabanını-kopyalama).
 
-> **Uyarı:** İçe aktarma onaylandığında hedefteki uygulama veritabanı düşürülür ve dump'tan yeniden oluşturulur. Mevcut tüm veriler kalıcı olarak silinir ve bu işlem geri alınamaz. Hedef veritabanı boş değilse onay için instance adının yazılması istenir.
+> **Uyarı:** İçe aktarma onaylandığında hedef veritabanı düşürülür ve kaynaktan yeniden oluşturulur. Mevcut tüm veriler kalıcı olarak silinir ve bu işlem geri alınamaz. Onay için ana veritabanına aktarırken instance'ın adı, ek bir veritabanına aktarırken o veritabanının adı yazılır.
 
-### Kaynak
+### URL'den
 
-Kaynak, dump dosyasına giden bir HTTPS adresidir. Yalnız HTTPS kabul edilir ve özel ağ adresleri reddedilir. Uyumlu kaynaklar:
+Kaynak olarak **HTTPS URL**'yi seçin ve dump dosyasının adresini verin. Yalnız HTTPS kabul edilir ve özel ağ adresleri reddedilir. Uyumlu kaynaklar:
 
 - Heroku Postgres yedek adresleri (`heroku pg:backups:url`)
 - Ön imzalı (pre-signed) S3 / GCS / B2 adresleri
 - `pg_dump` custom format (`-Fc`) çıktıları
 
+### PostgreSQL sunucusundan
+
+Veritabanını Komuta dışındaki bir sunucudan (örneğin başka bir sağlayıcıdaki ya da kendi makinelerinizdeki bir sunucudan) doğrudan okumak için kaynak olarak **PostgreSQL sunucusu**'nu seçin. Dump dosyası gerekmez. Komuta kaynağı yalnızca okur; ona hiçbir şey yazmaz.
+
+| Alan | Ne girilir |
+|---|---|
+| **Host** | Sunucunun genel adı ya da IP adresi; port olmadan ve sertifikasında geçtiği gibi. |
+| **Port** | Sunucu başka bir portu dinlemiyorsa 5432. |
+| **Kaynak veritabanı** | Okunacak veritabanı. |
+| **Kullanıcı**, **Parola** | O veritabanındaki her tabloyu okuyabilen bir kullanıcı; veritabanının sahibi okuyabilir. |
+| **Bağlantı güvenliği** | Sunucunun sertifikasının nasıl denetleneceği; aşağıya bakın. |
+
+Sunucu şu koşulları sağlamalı:
+
+- İnternetten genel bir adresle erişilebilmeli. Özel ağdaki ya da yalnızca VPN ile erişilen bir sunucu okunamaz.
+- Bağlantıyı IP izin listesi olmadan kabul etmeli. Komuta sabit bir IP adresinden bağlanmaz; böyle bir listeye eklenebilecek bir adres yoktur.
+- Şifreli (TLS) bağlantı kabul etmeli. Komuta bir sunucuyu hiçbir zaman şifresiz okumaz.
+
+Parola şifrelenerek saklanır ve içe aktarma onu artık kullanamayacağı anda silinir: içe aktarma tamamlandığında ya da iptal edildiğinde; başarısız bir içe aktarmada ise artık yeniden denenemediğinde.
+
+**Bağlantı güvenliği**
+
+| Seçenek | Ne denetlenir |
+|---|---|
+| **Sertifikayı ve sunucu adını doğrula** (varsayılan) | Sunucunun sertifikası genel bir CA'nın ya da yapıştırdığınız CA'nın imzasını taşımalı ve girdiğiniz sunucu adını içermeli. |
+| **Yalnızca sertifikayı doğrula** | Sertifika yapıştırdığınız CA'nın imzasını taşımalı; içindeki ad denetlenmez. Sertifikasında geçmeyen bir adla erişilen sunucular için. |
+| **Yalnızca şifrele** | Bağlantı şifrelenir ama sunucunun kimliği denetlenmez: aradaki biri sunucunun yerine geçebilir. |
+
+Sunucunun sertifikasını özel bir CA imzaladıysa (Amazon RDS'teki gibi), o CA'nın sertifikasını sağlayıcıdan indirip **CA sertifikası (PEM)** alanına yapıştırın. **Yalnızca sertifikayı doğrula** her zaman bunu ister.
+
+**Supabase:** Doğrudan bağlantı adresinin (`db.<proje>.supabase.co`) yalnızca IPv6 adresi vardır ve içe aktarma bu adrese ulaşamaz. Bunun yerine Supabase panelindeki **Connect** altında yer alan **Session pooler** bilgilerini kullanın: `pooler.supabase.com` ile biten bir host, 5432 portu ve `postgres.<proje>` kullanıcısı.
+
+Veritabanı bir kez, aşağıdaki ön kontrol sırasında okunur; onaydan sonra bu kopya yüklenir. Ön kontrolden sonra kaynakta yapılan değişiklikler içe aktarmaya girmez.
+
+[Komuta MCP](mcp-tools.md) ile bu içe aktarmayı asistan da başlatabilir. Bu durumda kaynağın parolası asistanla yaptığınız sohbetten geçer; yalnızca okuyan bir kullanıcı kullanın ve kullanmaya devam edecekseniz içe aktarmadan sonra parolasını değiştirin.
+
 ### Uyumluluk raporu
 
-Adres verildiğinde önce bir ön kontrol çalışır: dump indirilip incelenir ve kaynak ile hedef karşılaştırılır — sürümler, şemalar, eklentiler, tablo sayıları ve hedefte hâlihazırda duran veri. Rapor iki tür bulgu üretir:
+Kaynak verildiğinde önce bir ön kontrol çalışır: dump okunup incelenir ve kaynak ile hedef karşılaştırılır — sürümler, şemalar, eklentiler, tablo sayıları ve hedefte hâlihazırda duran veri. Rapor iki tür bulgu üretir:
 
 - **Engelleyici** bulgular içe aktarmayı reddeder; onay açılmaz.
 - **Uyarılar** işleme izin verir ama karar kullanıcıya bırakılır.
