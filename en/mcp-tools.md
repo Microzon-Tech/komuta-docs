@@ -8,7 +8,7 @@ To set it up, visit: [https://www.komuta.io/docs/mcp/mcp-setup](https://www.komu
 
 ## How Many Tools Are There?
 
-Komuta MCP offers **325 tools**, all listed below by category.
+Komuta MCP offers **326 tools**, all listed below by category.
 
 Not all of these tools are used at once. The assistant first works out which task your request belongs to (`komuta_select_workflow`) and then proceeds only with that task's tools.
 
@@ -287,7 +287,7 @@ New services are published with a Stack: the `komuta.yaml` at the repo root is v
 | `komuta_get_addon_connection_info` | Returns addon connection details. |
 | `komuta_list_addon_plans` | Lists managed addon plans. |
 
-## Addon Lifecycle Tools (46)
+## Addon Lifecycle Tools (47)
 
 The same operations for Postgres, DocumentDB, Valkey and RabbitMQ are done with separate tools.
 
@@ -308,7 +308,8 @@ The same operations for Postgres, DocumentDB, Valkey and RabbitMQ are done with 
 | `komuta_hard_suspend_postgres` | Stops Postgres entirely; its disk and backups are kept. |
 | `komuta_resume_postgres` | Resumes a suspended Postgres. |
 | `komuta_list_postgres_databases` | Lists a Postgres instance's databases with their sizes and connection shares. |
-| `komuta_copy_postgres_database` | Copies a database, from this or another Postgres instance, into a new database. |
+| `komuta_copy_postgres_database` | Copies a database, from this or another Postgres instance, into a new database; can mask the copy's personal data. |
+| `komuta_scan_postgres_personal_data` | Finds the columns of a Postgres database that hold personal data, from a sample; shows no values. |
 | `komuta_list_postgres_imports` | Lists the copies and dump imports into a Postgres instance. |
 | `komuta_get_postgres_import` | Shows a copy's or import's progress and its check report. |
 | `komuta_confirm_postgres_import` | Loads a checked copy or import that waits for confirmation. |
