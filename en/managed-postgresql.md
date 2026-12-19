@@ -389,7 +389,7 @@ Monitoring rules are set up automatically when the instance is created; no addit
 
 **Import database…** on the **Operations** tab loads a PostgreSQL database into this instance. The source is either a `pg_dump` file at an HTTPS address or a PostgreSQL server outside Komuta. This is not a merge operation. If the instance has extra databases, the target database is chosen with the **Database** picker (see [Importing into an extra database](managed-postgresql-databases.md#importing-into-an-extra-database)).
 
-To copy a database from one of your PostgreSQL instances into a new database, no dump file is needed: see [Copying a Database](managed-postgresql-databases.md#copying-a-database).
+To copy a database from one of your PostgreSQL instances into a new database, no dump file is needed, and the copy's personal data can be masked: see [Copying a Database](managed-postgresql-databases.md#copying-a-database).
 
 > **Warning:** Once the import is confirmed, the target database is dropped and rebuilt from the source. All existing data is permanently deleted, and this can't be undone. To confirm, you type the instance's name when importing into the main database, or the database's name when importing into an extra database.
 

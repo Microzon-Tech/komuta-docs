@@ -185,7 +185,86 @@ The copy runs in the background, and its progress is shown in the panel that ope
 ### If the copy fails or is canceled
 
 - **Failed:** the new database stays, empty. Retry the copy from the panel; the source is read again, and this time the copy waits for you to review the check before it is written. Or delete the new database from the **Databases** card.
-- **Canceled:** the new database is left as it was at that moment, possibly partly loaded. A canceled copy can't be retried; delete the database if you don't need it.
+- **Canceled:** the new database is left as it was at that moment, possibly partly loaded; a copy that was to have its personal data masked is emptied instead (see [Copying with personal data masked](#copying-with-personal-data-masked)). A canceled copy can't be retried; delete the database if you don't need it.
+
+### Copying with personal data masked
+
+A copy for development, testing, an outside team or an AI tool shouldn't hold real customers' data. With **Mask personal data** turned on in the copy dialog, the copy's personal data is replaced with fake values of the same shape before anyone can open it.
+
+1. Turn on **Mask personal data** in the copy dialog. The free scan starts by itself.
+2. The scan reads a sample from each table of the source database and lists the columns that hold personal data, table by table, with the kind of data. The scan only reads and shows no values. Tables that are busy during the scan or go past its limit are left out of the list; the copy still reads and masks them.
+3. Choose for each column: **Mask** (the default), **Keep as is** or **Empty**. A copy takes up to 40 columns kept or emptied.
+4. Optionally, keep your team's accounts real so they can sign in to the copy (see [Keeping accounts real](#keeping-accounts-real)).
+5. Click **Copy database**. The copy panel shows a **Personal data masked** badge.
+
+If the scan can't run or finds no personal data in its sample, the copy still passes through masking; the copy finds the columns again itself.
+
+**Empty** is offered for text and JSON columns only. The value is removed; a column that can't be left empty gets empty text or `{}`, and a column that must be unique gets `cleared_<code>`.
+
+**What replaces what**
+
+| Data | Value in the copy |
+|---|---|
+| E-mail | A fake address such as `first.last.<code>@example.com`. If an e-mail column is too narrow for that form, the whole copy uses `u<code>@example.com`; in a column narrower than 29 characters the address is cut to the column's width. |
+| Phone | Another number of the same shape; the country and operator codes are kept, the last 7 digits change |
+| National ID (T.C. kimlik no) | For 11-digit numbers, another number with valid check digits; other IDs keep only their shape |
+| IBAN | For Turkish IBANs, another IBAN with the same bank code and valid check digits; other IBANs keep only their shape |
+| Card number | Another number that passes the Luhn check |
+| First name, last name, full name | Fake Turkish names |
+| Username | `user_<code>`; a fake e-mail if it is an e-mail address |
+| Address | A fake address such as `<Neighborhood> Mah. <n>. Sk. No: <n> <district>/<city>` |
+| Birth date | A date moved up to 6 months earlier or later |
+| IP address | Another IPv4 address; IPv6 addresses move into the private `fd00::/8` range |
+| Password, key, token | `masked_<code>` |
+| Text and JSON mentioning personal data | E-mail addresses, Turkish mobile numbers, Turkish IBANs, card numbers and national IDs inside them change |
+
+**The copy stays usable**
+
+- The same value gets the same fake value in every table of the copy, so relations between tables, foreign keys and joins keep working. Columns joined by a foreign key are masked alike, even one the scan didn't list; if one of them is emptied, all of them are.
+- A unique column stays unique. Phone and card numbers, national IDs and Turkish IBANs stay valid, so the application's validation works with the fake data too. A name or address column that must be unique gets a value such as `<kind>_<code>` instead of a fake name.
+- Table triggers don't run during masking; nothing is written to audit tables.
+
+**No real data stays in the copy**
+
+- Nobody can connect to the new database until masking ends.
+- Each masked table is written once, masked, before its indexes are built; materialized views are filled from the masked rows and statistics are gathered again, so old values don't linger in tables, indexes or statistics.
+- The instance's WAL isn't archived while the copy is written, so the real rows don't reach the WAL archive. They stay in the instance's own WAL files for a short while, until those files are reused.
+- Each copy is masked with a new random key that isn't stored anywhere. A masked value can't be turned back into the real one, and two copies of the same source get different fake values.
+- If masking fails for any reason, or the copy is canceled, the new database is emptied. If it can't be emptied right then, it stays closed to everyone and emptying is tried again; nothing is left unmasked.
+
+**Limits**
+
+- Names written inside prose, landline and foreign phone numbers and non-Turkish IBANs aren't found; such text columns can be cleared with **Empty**.
+- Large objects are copied as they are; the dialog shows how many the database holds.
+- Columns set to **Keep as is** arrive with their source values.
+- If a column set to **Keep as is** is joined by a foreign key to a column that is masked, the copy fails; keep both or mask both.
+- Masking adds time in proportion to the number of masked rows. While it runs, the instance that gets the copy needs free disk for one more copy of the largest masked table (its rows, without indexes). In a measurement, a table of one million rows and 290 MB with its indexes needed 135 MB more than a copy without masking, and masking wrote about 240 MB of WAL. If there isn't enough room, the copy fails.
+- If the instance's scheduled full backup runs while the copy is written, that backup may hold the new database unmasked. Such a backup is deleted when its retention period ends.
+- A `CHECK` constraint that rejects the fake values, or a materialized view whose query fails on them, fails the copy.
+
+### Keeping accounts real
+
+In a fully masked copy nobody can sign in: every e-mail address and username is fake. Under **Keep accounts real** in the copy dialog, choose the accounts that stay as they are, so your team signs in to the copy with their own accounts. This is optional.
+
+- **E-mail domain:** write your company's domain, such as `company.com`, and click **Add**. A row stays real when every address it holds, in the e-mail and username columns the scan found, is at one of the domains. Up to 10 domains. Public mail providers such as gmail.com, outlook.com or yandex.com, with their country domains, can't be kept, because your customers use them too; keep those accounts by key instead.
+- **Rows by key:** choose a table and write values of its primary key separated by commas, such as your test users' ids. The tables the scan found personal data in are offered, when their primary key is a single column. Up to 50 keys in all, each up to 128 characters.
+
+**What stays real**
+
+- The kept accounts' e-mail addresses, usernames, phone numbers, national IDs, IBANs and card numbers, in their own rows and wherever the same value appears in the copy.
+- The rows that are theirs alone, such as their orders and addresses: a row that points to a kept account by a foreign key stays real when it points to no other person and holds no other person's e-mail, username or national ID. A row that also names someone else is masked.
+- Their password hash, so they sign in to the copy with their production password. Tokens, reset codes, one-time passwords and passwords stored as plain text are masked.
+- Text columns mentioning personal data, and columns set to **Empty**, are masked or emptied for kept accounts too.
+
+**Counted before the copy starts**
+
+As soon as there is a rule, the dialog counts on the source how many accounts (**Accounts**) and rows (**Rows kept**) the rules keep, with each table and how many of its rows belong to a kept account. The count only reads and shows no values. A copy keeps at most 100 accounts and 10,000 rows; when the rules keep more, the dialog says so and the copy can't be started. The copy counts again before it masks: if the rules keep more by then, the copy fails and its new database is emptied. On a database with very many tables, the dialog counts the first 150 tables with account columns; the copy counts them all.
+
+The copy panel lists the kept domains and how many rows were kept by key under **Accounts kept real**.
+
+**Using the same choices next time**
+
+The dialog remembers what the last masked copy of each database chose: its domains, keys and column choices. When masking is turned on, **Use the same choices** applies them again. A choice that names a column or key column no longer in the database is left out, and the dialog says how many were.
 
 ---
 
