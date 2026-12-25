@@ -87,9 +87,9 @@ Bilmeniz gerekenler:
 - **Aynı adlı kendi değişkenleriniz geçerli olmaz.** Anahtar açıkken bu adları Komuta yazar; kart, geçerli olmayan değişkenlerinizi listeler. Kendi `NO_PROXY` girdileriniz korunur ve Komuta'nın listesine eklenir.
 - **Cluster içi istekler etkilenmez.** Diğer servislerinize ve Komuta'daki veritabanlarınıza giden bağlantılar çıkıştan geçmez.
 - **Yalnızca proxy ayarını kullanan istemciler sabit adresten çıkar.** .NET, Go, Python, PHP (curl) ve Ruby istemcileri bu değişkenleri okur. Node.js'te 22.21 ve üstü ya da 24.5 ve üstü gerekir. Java gibi bu değişkenleri okumayan ortamlarda proxy'yi uygulamanızda ayrıca tanımlamanız gerekir.
-- **Yalnızca HTTP ve HTTPS istekleri sabit adresten çıkar.** Dış bir veritabanına doğrudan bağlantı, SFTP ya da e-posta gibi başka protokoller proxy ayarını kullanmaz; bu bağlantılar cluster'ın olağan adreslerinden çıkmaya devam eder.
-- **Açık portlar 80 ve 443'tür.** Başka bir porta ihtiyacınız varsa Komuta desteğine yazın; port organizasyonunuz için açılır. E-posta gönderim portları (25, 465, 587) açılmaz.
-- **Özel ağ adreslerine çıkıştan gidilmez.** Çıkış yalnızca internetteki adreslere istek geçirir.
+- **Kendiliğinden yalnızca HTTP ve HTTPS istekleri sabit adresten çıkar.** Veritabanı sürücüleri, SFTP ve diğer TCP bağlantıları proxy ayarını kullanmaz; bu hedefleri serviste kaydedersiniz, bkz. [Veritabanları ve Diğer TCP Bağlantıları](#veritabanları-ve-diğer-tcp-bağlantıları). E-posta taşınmaz.
+- **Açık portlar 80 ve 443'tür.** Kaydettiğiniz hedef kendi portunda açıktır. HTTP ya da HTTPS istekleri için başka bir porta ihtiyacınız varsa Komuta desteğine yazın; port organizasyonunuz için açılır. E-posta gönderim portları (25, 465, 587) açılmaz.
+- **Özel ağ adreslerine Komuta adresinden gidilmez.** Komuta adresi yalnızca internetteki adreslere istek geçirir. Kendi sunucunuzdan, o sunucuda izin verdiğiniz hedeflere gidilir; bkz. [Kendi sunucunuzun ağındaki hedef](#kendi-sunucunuzun-ağındaki-hedef).
 - **HTTPS isteklerinizin içeriği çıkışta açılmaz.** Şifreleme uygulamanızla karşı taraf arasında kalır.
 
 ### Çalıştığını doğrulayın
@@ -101,6 +101,79 @@ curl -s https://ifconfig.me
 ```
 
 Dönen adres, sayfada gördüğünüz sabit adres olmalıdır. Adres doğruysa ama karşı taraf uygulamanızın kendi isteklerini hâlâ başka bir adresten görüyorsa, uygulamanızın HTTP istemcisi proxy ayarını kullanmıyordur.
+
+---
+
+## Veritabanları ve Diğer TCP Bağlantıları
+
+Veritabanı sürücüleri proxy ayarlarını okumaz; bu yüzden dış bir veritabanına, bir SFTP sunucusuna ya da başka bir TCP servisine giden bağlantı kendiliğinden sabit adresten çıkmaz. Bu hedefleri serviste kaydedersiniz; Komuta da oraya giden bağlantıları olduğu gibi çıkıştan geçirir.
+
+Aynı santraldeki doğrudan hat gibi düşünün: uygulama her zaman aradığı adı arar, karşı taraf yine şirketin tek numarasını görür.
+
+1. Servisin **Sabit çıkış IP'si** kartını açın (**Yapılandırma → Erişim ve portlar → Ağ ve portlar**).
+2. **Veritabanları ve diğer TCP bağlantıları** başlığı altında her satıra bir hedef yazın: sunucunun adı ya da IP adresi, iki nokta ve port.
+3. **Kaydet**'e basın. Anahtar açıksa servis yeni listeyle yeniden dağıtılır. Kapalıysa liste yalnızca kaydedilir, anahtarı açınca geçerli olur.
+
+```text
+db.partner.example:5432
+192.168.0.224:1433
+```
+
+### Uygulama nereye bağlanır
+
+| Kaydettiğiniz | Bağlantı dizesine yazacağınız |
+|---|---|
+| Bir ad: `db.partner.example:5432` | Önceki ad ve port. Hiçbir şey değişmez. |
+| Bir IP adresi: `192.168.0.224:1433` | Kartın o adres için gösterdiği ad, `ip-192-168-0-224.egress.internal`, ve aynı port. |
+
+Adrese bir ad verilir, çünkü bağlantının servisin içinde çıkışa yönlendirilmesi gerekir ve yalnızca bir ad başka yere yönlendirilebilir. Bu ad yalnızca o servisin içinde geçerlidir; başka hedef ekleyip çıkardığınızda değişmez. Kartta adı kopyalayan bir düğme vardır.
+
+Şifreleme uygulamanızla sunucu arasında kalır; yolda hiçbir şey açılmaz. Uygulamanız sunucunun sertifikasını doğruluyorsa ve kartın gösterdiği adla bağlanıyorsanız, sürücüye sertifikadaki adı söyleyin:
+
+- **SQL Server:** `HostNameInCertificate=<sertifikadaki ad>` ya da `TrustServerCertificate=True`.
+- **PostgreSQL:** `sslmode=verify-ca`.
+
+Kendi adıyla kaydettiğiniz hedefte bunlara gerek yoktur: sertifika önceki adla doğrulanır.
+
+### Kendi sunucunuzun ağındaki hedef
+
+Özel bir ağdaki veritabanına (`10.x` ya da `192.168.x` gibi bir adres) yalnızca organizasyonunuz **kendi sunucunuzdan** çıkıyorsa ve o sunucu aynı ağdaysa ulaşılır. Komuta adresi internettedir, o ağa giremez; böyle bir adres eklediğinizde kart bunu söyler.
+
+Sunucunuz kendi ağını yalnızca sizin orada izin verdiğiniz hedefler için açar. Kart her hedefin komutunu gösterir; bağladığınız her sunucuda bir kez çalıştırın:
+
+```bash
+sudo /usr/local/sbin/egress-agent-setup --allow 192.168.0.224:1433
+```
+
+- Hemen geçerli olur; ajan yeniden başlamaz, açık bağlantılar kesilmez.
+- Yalnızca sizin ağınızın bildiği bir ad da kaydedilebilir. Ad sunucunuzda çözülür; aynı komutla, adres yerine adı yazarak izin verin.
+- İnternetteki bir hedef için komut gerekmez.
+- **İkinci bir sunucunuz varsa komutu orada da çalıştırın.** İlki yokken o devreye girer ve her sunucu neye izin vereceğine kendisi karar verir. Organizasyonunuzun ikinci sunucusu varsa kart bunu hatırlatır.
+- IPv6 adresi, kartın gösterdiği gibi tırnak içinde yazılır: `--allow '[fd00::10]:5432'`.
+- Neyin açık olduğunu görmek ya da birini kapatmak için:
+
+```bash
+sudo /usr/local/sbin/egress-agent-setup --list-allowed
+```
+
+```bash
+sudo /usr/local/sbin/egress-agent-setup --disallow 192.168.0.224:1433
+```
+
+Sunucu `--allow` seçeneğini tanımadığını söylerse ajanı bu özellikten önceki sürümdedir: organizasyon sayfasında yeni bir kurulum komutu oluşturup çalıştırın, sonra komutu yeniden çalıştırın.
+
+### Bilmeniz gerekenler
+
+- **Bir servis için en fazla 16 hedef**, her port için ayrı satır.
+- **Bağlantılar korunur.** Sessiz kalan bağlantı kapatılmaz; sürücünün bağlantı havuzu bugünkü gibi çalışır. Bir hedefi listeden çıkardığınızda ona açık olan bağlantılar kapatılır.
+- **Havuzlarınızı sınırların içinde tutun.** Her pod, kayıtlı hedeflere aynı anda, hepsi birlikte en fazla 100 bağlantı taşır. Bir servisin bütün pod'ları birlikte varsayılan olarak 400 bağlantı tutabilir; kart, servisinizin sayısını gösterir. Bunlar servisin HTTP isteklerinden ayrı sayılır; yani bağlantı havuzu onların yerini almaz. Kopya sayısı çarpı havuz boyutu bunun altında kalmalı; daha fazlası gerekiyorsa Komuta desteğine yazın.
+- **SQL Server:** sunucuyu portuyla yazın (`Server=ad,1433`). Adlandırılmış örnek (`SERVER\INSTANCE`) çalışmaz, çünkü portunu bulmak UDP ister.
+- **Uygulamayı başka adreslere yönlendiren sistemler için değildir:** MongoDB replica set, Redis Cluster ve Kafka. UDP taşınmaz.
+- **E-posta portları (25, 465, 587) taşınmaz.**
+- **Port, uygulamanızın kendi dinlediği bir port olamaz.** İkisi servisin içinde aynı portu paylaşamaz. Kendi portu olmayan bir servis 80 portunu dinleyecek şekilde dağıtılır; bu yüzden böyle bir servise 80 portlu hedef eklenemez.
+- **Servisin içinde kayıtlı ad her portta çıkışa götürür.** O ada giden HTTP ve HTTPS istekleri de sabit adresten çıkar. O adın kaydetmediğiniz bir portuna bağlantı reddedilir.
+- **IP adresiyle kaydettiğiniz hedefe HTTP isteği de gönderebilirsiniz.** Adresi ya da kartın gösterdiği adı, kaydettiğiniz portla yazın; istek sabit adresten çıkar.
+- **Reddedilen bağlantının nedeni servisin loglarında yazar:** hedef kayıtlı değildir ya da kendi sunucunuz ona izin vermemiştir. Satır, çalıştırılacak komutu da söyler.
 
 ---
 
@@ -130,7 +203,7 @@ Her servisin çıkışta kendine ait bir parolası vardır. Sızdığını düş
 
 - **Sunucu bağlı değilse** anahtarı açık servislerin dışarı giden istekleri çıkışta reddedilir. İstekler başka bir adresten çıkmaz; böylece karşı taraf beklemediği bir adres görmez. Sunucu birkaç dakikadan uzun süre bağlanamazsa Komuta bildirim gönderir.
 - **Ajanı güncellemek ya da sunucuyu değiştirmek için** yeni bir kurulum komutu oluşturup sunucuda çalıştırın. Komut ajanı ve kimliğini yeniler ve ajanı yeniden başlatır.
-- **Ajan sunucunuzun iç ağına geçit vermez.** Özel ağ adreslerine giden istekleri kendisi de reddeder.
+- **Ajan sunucunuzun iç ağına geçit vermez.** Özel ağ adreslerine giden istekleri kendisi de reddeder; sunucuda `--allow` ile açtığınız hedefler bunun dışındadır.
 - **Sunucuyu ayırmak için** önce Komuta adresine geçin ya da çıkışı kapatın, sonra sayfada **Bu sunucunun bağlantısını kalıcı olarak kes** düğmesine basın. Ajanı sunucudan kaldırmak için sunucuda şunu çalıştırın:
 
 ```bash
@@ -148,6 +221,9 @@ Komut ajanı durdurur ve kurulumun eklediği her şeyi kaldırır; sunucunuzda b
 | Serviste anahtar açılamıyor: "Ücretsiz planda sunulmuyor" | Servis ücretsiz planda | Servisi ücretli bir plana geçirin |
 | Serviste "Organizasyon için çıkış seçin" | Organizasyon henüz Komuta adresi ya da kendi sunucusunu seçmedi | Seçimi **Hesap → Sabit çıkış IP'si** sayfasında yapın ya da bir organizasyon yöneticisinden isteyin |
 | Anahtar açık ama son 24 saatte istek yok | Uygulama proxy ayarını kullanmıyor ya da hiç dışarı istek atmadı | Yukarıdaki doğrulama komutunu çalıştırın; gerekiyorsa uygulamada proxy'yi tanımlayın |
+| Veritabanı bağlantısı reddediliyor | Hedef serviste kayıtlı değil ya da kendi sunucunuz ona izin vermemiş | Karttaki listeye bakın; kendi sunucunuzda kartın gösterdiği komutu çalıştırın. Hangisi olduğu servisin loglarında yazar |
+| Listeye özel bir adres eklenemiyor | Organizasyon bir Komuta adresinden çıkıyor; bu adres özel ağa ulaşamaz | O ağdaki bir sunucuyu bağlayın ve **Kendi sunucumu kullan**'ı seçin |
+| Hedef, portu kullanımda olduğu için eklenemiyor | Uygulamanız o portu kendisi dinliyor | Uygulamanızın dinlediği portu değiştirin ya da karşı taraftan başka bir port isteyin |
 | "Kendi sunucum" seçilemiyor | Sunucu kurulmamış ya da şu an bağlı değil | Kurulum komutunu çalıştırın; kuruluysa ajanın çalıştığını kontrol edin: `systemctl status egress-agent` |
 | "Komuta, organizasyonunuzun sabit çıkış IP'sini durdurdu" | Çıkış Komuta tarafından durdurulmuş; bu sürede ücret alınmaz | Komuta desteğine yazın |
 | "Şu anda boş Komuta adresi yok" | Verilebilecek hazır bir adres kalmadı. Hazır olmayan bir adres size verilmez | Komuta desteğine yazın; yeni adres açıldığında aynı düğmeyle alırsınız. Kendi sunucunuz seçeneği bundan etkilenmez |
@@ -157,7 +233,7 @@ Komut ajanı durdurur ve kurulumun eklediği her şeyi kaldırır; sunucunuzda b
 
 ## Stack ve MCP
 
-- **Stack:** bir servis, job ya da cron job için `network.staticEgress: true` yazarsanız Stack o servisin anahtarını açar; `false` kapatır. Alanı yazmazsanız konsoldaki ayar korunur. Organizasyonun çıkış seçimi manifestte yapılmaz; konsolda bir kez yapılır. Ayrıntılar: [Stack Manifest Referansı](stack-manifest-reference.md).
+- **Stack:** bir servis, job ya da cron job için `network.staticEgress: true` yazarsanız Stack o servisin anahtarını açar; `false` kapatır. Alanı yazmazsanız konsoldaki ayar korunur. Organizasyonun çıkış seçimi manifestte yapılmaz; konsolda bir kez yapılır. Veritabanı ve diğer TCP hedefleri de manifestte yazılmaz; servisin kartında tutulur. Ayrıntılar: [Stack Manifest Referansı](stack-manifest-reference.md).
 - **MCP:** asistanınız çıkışın durumunu okuyabilir, sizin onayınızla çıkışı ve servis anahtarını değiştirebilir, kendi sunucunuz için kurulum komutu oluşturabilir. Araçlar: [Komuta MCP](mcp-tools.md).
 
 ---

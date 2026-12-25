@@ -87,9 +87,9 @@ Good to know:
 - **Your own variables with these names are not in force.** While the switch is on, Komuta writes these names; the card lists the variables of yours that are not in force. Your own `NO_PROXY` entries are kept and added to Komuta's list.
 - **Calls inside the cluster are not affected.** Connections to your other services and to your databases on Komuta do not go through the exit.
 - **Only clients that use the proxy setting leave from the fixed address.** .NET, Go, Python, PHP (curl) and Ruby clients read these variables. Node.js needs 22.21 or later, or 24.5 or later. In environments that do not read them, such as Java, you set the proxy in your application yourself.
-- **Only HTTP and HTTPS requests leave from the fixed address.** Other protocols, such as a direct connection to an outside database, SFTP or mail, do not use the proxy setting; those connections keep leaving from the cluster's ordinary addresses.
-- **Ports 80 and 443 are open.** If you need another port, write to Komuta support; it is opened for your organization. Mail submission ports (25, 465, 587) are not opened.
-- **Private network addresses cannot be reached through the exit.** It only passes requests to addresses on the internet.
+- **Only HTTP and HTTPS requests leave from the fixed address on their own.** A database driver, SFTP and other TCP connections do not use the proxy setting; you register those destinations on the service, see [Databases and Other TCP Connections](#databases-and-other-tcp-connections). Mail is not carried.
+- **Ports 80 and 443 are open.** A destination you register is open on its own port. If you need another port for HTTP or HTTPS requests, write to Komuta support; it is opened for your organization. Mail submission ports (25, 465, 587) are not opened.
+- **Private network addresses cannot be reached through a Komuta address.** It only passes requests to addresses on the internet. Through your own server, the destinations you allow on that server can be reached; see [A destination on your own server's network](#a-destination-on-your-own-servers-network).
 - **The content of your HTTPS requests is not opened at the exit.** Encryption stays between your application and the other side.
 
 ### Check that it works
@@ -101,6 +101,79 @@ curl -s https://ifconfig.me
 ```
 
 The address it returns should be the fixed address you see on the page. If it is, but the other side still sees your application's own requests coming from another address, the application's HTTP client is not using the proxy setting.
+
+---
+
+## Databases and Other TCP Connections
+
+A database driver does not read the proxy settings, so a connection to an outside database, an SFTP server or another TCP service does not leave from the fixed address on its own. You register those destinations on the service, and Komuta carries the connections to them through the exit as they are.
+
+Think of a direct line on the same switchboard: the application dials the name it always dialled, and the other side still sees the company's one number.
+
+1. Open the service's **Static outbound IP** card (**Configuration → Access & ports → Network and ports**).
+2. Under **Databases and other TCP connections**, write one destination per line: the server's name or IP address, a colon and the port.
+3. Press **Save**. If the switch is on, the service is redeployed with the new list. If it is off, the list is only saved and applies when you turn the switch on.
+
+```text
+db.partner.example:5432
+192.168.0.224:1433
+```
+
+### What the application connects to
+
+| You registered | What you write in the connection string |
+|---|---|
+| A name: `db.partner.example:5432` | The same name and port as before. Nothing changes. |
+| An IP address: `192.168.0.224:1433` | The name the card shows for it, `ip-192-168-0-224.egress.internal`, and the same port. |
+
+An address gets a name because the connection has to be led to the exit inside the service, and only a name can be led somewhere else. The name works only inside that service; it stays the same when you add or remove other destinations. The card has a button that copies it.
+
+Encryption stays between your application and the server; nothing is opened on the way. If your application checks the server's certificate and you connect through the name the card shows, tell the driver which name the certificate carries:
+
+- **SQL Server:** `HostNameInCertificate=<name on the certificate>`, or `TrustServerCertificate=True`.
+- **PostgreSQL:** `sslmode=verify-ca`.
+
+A destination you registered by its own name needs none of this: the certificate is checked against the same name as before.
+
+### A destination on your own server's network
+
+A database that sits on a private network (an address such as `10.x` or `192.168.x`) can be reached only when your organization leaves from **your own server**, and only if that server is on the same network. A Komuta address is out on the internet and has no way in; the card says so when you add such an address.
+
+Your server opens its own network only for the destinations you allow on it. The card shows the command for each one; run it once on each server you connected:
+
+```bash
+sudo /usr/local/sbin/egress-agent-setup --allow 192.168.0.224:1433
+```
+
+- It takes effect at once; the agent is not restarted and open connections are not cut.
+- A name that only your network knows can be registered too. It is looked up on your server; allow it the same way, with the name in place of the address.
+- A destination out on the internet needs no command.
+- **If you have a second server, run the command there too.** It takes over while the first is away, and each server decides for itself what it lets through. The card reminds you when your organization has one.
+- An IPv6 address goes in quotes, as the card shows it: `--allow '[fd00::10]:5432'`.
+- To see what is open, or to close one:
+
+```bash
+sudo /usr/local/sbin/egress-agent-setup --list-allowed
+```
+
+```bash
+sudo /usr/local/sbin/egress-agent-setup --disallow 192.168.0.224:1433
+```
+
+If the server says it does not know `--allow`, its agent is from before this feature: create a new install command on the organization's page and run it, then run the command again.
+
+### Good to know
+
+- **Up to 16 destinations for a service**, one line for each port.
+- **Connections are kept.** A connection that stays quiet is not closed, so a driver's connection pool works as it does today. When you take a destination off the list, the connections that are open to it are closed.
+- **Keep your pools within the limits.** Each pod carries at most 100 connections to registered destinations at a time, all of them together. All pods of a service together can hold 400 by default; the card shows the number for your service. These are counted apart from the service's HTTP requests, so a connection pool never takes their place. Replicas times pool size has to stay below it; if you need more, write to Komuta support.
+- **SQL Server:** write the server with its port (`Server=name,1433`). A named instance (`SERVER\INSTANCE`) does not work, because finding its port needs UDP.
+- **Not for systems that send the application on to other addresses:** MongoDB replica sets, Redis Cluster and Kafka. UDP is not carried.
+- **Mail ports (25, 465, 587) are not carried.**
+- **The port must not be one your application listens on itself.** The two cannot share a port inside the service. A service with no port of its own is deployed listening on port 80, so a destination on port 80 cannot be added to it.
+- **Inside the service, a registered name leads to the exit on every port.** HTTP and HTTPS requests to that name leave from the fixed address too. A connection to a port of that name that you did not register is refused.
+- **A destination you registered by IP address takes HTTP requests too.** Write the address or the name the card shows, with the port you registered; the request leaves from the fixed address.
+- **A refused connection is explained in the service's logs:** the destination is not registered, or your own server has not allowed it. The line names the command to run.
 
 ---
 
@@ -130,7 +203,7 @@ Each service has its own password at the exit. If you think it leaked, press **R
 
 - **If the server is not connected**, outgoing requests of the services that have their switch on are refused at the exit. They do not leave from another address, so the other side never sees an address it does not expect. If the server stays disconnected for more than a few minutes, Komuta sends a notification.
 - **To update the agent or change the server**, create a new install command and run it on the server. It renews the agent and its identity and restarts the agent.
-- **The agent is not a door into your server's internal network.** It refuses requests to private network addresses itself.
+- **The agent is not a door into your server's internal network.** It refuses requests to private network addresses itself, except the destinations you opened on the server with `--allow`.
 - **To detach the server**, first move to a Komuta address or turn the exit off, then press **Disconnect this server for good** on the page. To remove the agent from the server, run this on it:
 
 ```bash
@@ -148,6 +221,9 @@ The command stops the agent and removes everything the install added; nothing el
 | The switch cannot be turned on: "Not offered on the free plan" | The service is on the free plan | Move the service to a paid plan |
 | "Choose an exit for the organization" on the service | The organization has not chosen a Komuta address or its own server yet | Choose it on **Account → Static outbound IP**, or ask an organization administrator to |
 | The switch is on but there were no requests in the last 24 hours | The application is not using the proxy setting, or it made no outgoing requests | Run the check above; set the proxy in the application if needed |
+| A database connection is refused | The destination is not registered on the service, or your own server has not allowed it | Check the list on the card; on your own server run the command the card shows. The service's logs say which of the two it is |
+| A private address cannot be added to the list | The organization leaves from a Komuta address, which cannot reach a private network | Connect a server on that network and choose **Use my own server** |
+| A destination cannot be added because its port is in use | Your application listens on that port itself | Change the port your application listens on, or ask the other side for another port |
 | "Your own server" cannot be chosen | The server is not installed or not connected right now | Run the install command; if it is installed, check that the agent is running: `systemctl status egress-agent` |
 | "Komuta stopped your organization's static outbound IP" | Komuta stopped the exit; nothing is charged while it is stopped | Write to Komuta support |
 | "No Komuta address is free right now" | No address is ready to be given out. An address that is not ready is never given to you | Write to Komuta support; once a new address is opened you take it with the same button. The option to use your own server is not affected |
@@ -157,7 +233,7 @@ The command stops the agent and removes everything the install added; nothing el
 
 ## Stack and MCP
 
-- **Stack:** writing `network.staticEgress: true` for a service, job or cron job makes the Stack turn that service's switch on; `false` turns it off. If you leave the field out, the console's setting is kept. The organization's choice of exit is not made in the manifest; it is made once in the console. Details: [Stack Manifest Reference](stack-manifest-reference.md).
+- **Stack:** writing `network.staticEgress: true` for a service, job or cron job makes the Stack turn that service's switch on; `false` turns it off. If you leave the field out, the console's setting is kept. The organization's choice of exit is not made in the manifest; it is made once in the console. Database and other TCP destinations are not written in the manifest either; they are kept on the service's card. Details: [Stack Manifest Reference](stack-manifest-reference.md).
 - **MCP:** your assistant can read the state of the exit, change the exit and a service's switch with your approval, and create the install command for your own server. Tools: [Komuta MCP](mcp-tools.md).
 
 ---

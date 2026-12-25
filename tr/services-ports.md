@@ -36,7 +36,7 @@ Açıldıktan sonra hangi cluster'ların erişebildiği listelenir; bağlantı k
 
 ## Sabit Çıkış IP'si
 
-**Ağ ve portlar** sekmesindeki **Sabit çıkış IP'si** kartı, servisin dışarı giden isteklerini organizasyonunuzun sabit adresinden çıkarır; böylece banka ya da pazaryeri o adresi izin listesine ekleyebilir. Anahtarı açıp kapatmak servisi yeniden dağıtır. Kurulum ve koşullar [Sabit Çıkış IP'si](static-outbound-ip.md) sayfasındadır.
+**Ağ ve portlar** sekmesindeki **Sabit çıkış IP'si** kartı, servisin dışarı giden isteklerini organizasyonunuzun sabit adresinden çıkarır; böylece banka ya da pazaryeri o adresi izin listesine ekleyebilir. Anahtarı açıp kapatmak servisi yeniden dağıtır. Aynı kartta, bağlantıları da o adresten çıkması gereken veritabanlarını ve diğer TCP hedeflerini listelersiniz. Kurulum ve koşullar [Sabit Çıkış IP'si](static-outbound-ip.md) sayfasındadır.
 
 ---
 
