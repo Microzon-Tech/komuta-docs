@@ -261,6 +261,16 @@ Yeni servisler Stack ile yayınlanır: repo kökündeki `komuta.yaml` doğrulan�
 | `komuta_list_organization_access_identity_providers` | Organizasyonun kimlik sağlayıcılarını listeler. |
 | `komuta_get_access_identity_keys` | Uygulamanın ziyaretçi kimliğini doğrulamak için kullanacağı anahtarları getirir. |
 
+## Static Outbound IP Tools (3)
+
+| Tool | Açıklama |
+|---|---|
+| `komuta_get_static_egress` | Organizasyonun sabit çıkış IP'sinin ya da tek bir servisin anahtarının durumunu getirir: çıkış, adres, aylık ücret, kendi sunucunun bağlantısı ve kullanım. |
+| `komuta_set_static_egress` | Organizasyonun çıkışını değiştirir: Komuta adresine ya da kendi sunucuya geçer, çıkışı kapatır, adresi bırakır, kendi sunucu için kurulum komutu oluşturur ya da sunucunun bağlantısını keser. Onayınızla çalışır; ücret doğuran adımda önce ücreti gösterir. |
+| `komuta_set_service_static_egress` | Bir servisin anahtarını açar ya da kapatır, proxy parolasını yeniler. Her biri servisi yeniden dağıtır; onayınızla çalışır. |
+
+Ayrıntılar: [Sabit Çıkış IP'si](static-outbound-ip.md).
+
 ## Job Tools (8)
 
 | Tool | Açıklama |

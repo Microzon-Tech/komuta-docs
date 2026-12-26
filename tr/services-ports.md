@@ -34,6 +34,12 @@ Açıldıktan sonra hangi cluster'ların erişebildiği listelenir; bağlantı k
 
 ---
 
+## Sabit Çıkış IP'si
+
+**Ağ ve portlar** sekmesindeki **Sabit çıkış IP'si** kartı, servisin dışarı giden isteklerini organizasyonunuzun sabit adresinden çıkarır; böylece banka ya da pazaryeri o adresi izin listesine ekleyebilir. Anahtarı açıp kapatmak servisi yeniden dağıtır. Aynı kartta, bağlantıları da o adresten çıkması gereken veritabanlarını ve diğer TCP hedeflerini listelersiniz. Kurulum ve koşullar [Sabit Çıkış IP'si](static-outbound-ip.md) sayfasındadır.
+
+---
+
 ## Erişim Koruması
 
 Sayfanın **Kurallar**, **Kişiler**, **Makineler**, **Etkinlik** ve **Ayarlar** sekmeleri erişim korumasını yönetir: ziyaretçilerden Komuta ile giriş istenebilir, erişim belirli IP adreslerine sınırlanabilir, belirli yollar ayrıca korunabilir ya da kapatılabilir, webhook'lar ve CI araçları için ayrı izinler verilebilir. Portlar, genel URL ve özel ağ **Ağ** sekmesindedir. Ayrıntılar için [Erişim Koruması](service-access-protection.md) dokümanına bakın.

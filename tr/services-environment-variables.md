@@ -25,6 +25,14 @@ Her değişkenin bir türü vardır ve bu tür, değerin nerede görünür olaca
 
 ---
 
+## Komuta'nın Yönettiği Değişkenler
+
+Listede **Komuta yönetiyor** etiketiyle görünen bir değişkeni Komuta kendisi yazar. Bugün bu, servisin [sabit çıkış IP'si](static-outbound-ip.md) anahtarı açıkken yazılan `KOMUTA_EGRESS_PROXY_URL` değişkenidir. Değeri gösterilmez; değişken düzenlenemez, silinemez, başka bir servise kopyalanamaz ve toplu içe aktarmayla da yazılamaz. Anahtar kapatıldığında kendiliğinden kalkar.
+
+Anahtar açıkken `HTTPS_PROXY`, `HTTP_PROXY`, `NO_PROXY` gibi proxy değişkenlerini de Komuta yazar; aynı adla tanımladığınız değişkenler o sürede geçerli olmaz.
+
+---
+
 ## Toplu İçe Aktarma
 
 Çok sayıda değişkeni tek seferde eklemek için mevcut yapılandırma dosyanızın içeriği yapıştırılır. Üç format desteklenir: `.env`, düz JSON ve iç içe appsettings JSON. Format yapıştırılan içerikten otomatik tespit edilir.

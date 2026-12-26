@@ -174,6 +174,7 @@ Port kavramları için [Erişim ve Portlar](services-ports.md) sayfasına bakın
 | Alan | Varsayılan | Anlamı |
 |---|---|---|
 | `public` | `false` | `true` ise servise genel bir adres verilir. Erişim koruması için gerekir. |
+| `staticEgress` | — | `true` ise servisin dışarı giden istekleri organizasyonun sabit çıkış IP'sinden çıkar; `false` kapatır. Yazılmazsa konsoldaki ayar korunur. `true` için organizasyonun çıkışı konsolda seçilmiş, servis ücretli planda ve Komuta'nın cluster'larında olmalıdır; job ve cron job'larda da yazılabilir. Bkz. [Sabit Çıkış IP'si](static-outbound-ip.md). |
 | `routes[].host` | — | Rotanın alan adı. `domains` altında **aynı servise** bağlanan bir alan adı olmalıdır; değilse adım `ROUTE_HOST_NOT_OWNED` ile durur. |
 | `routes[].matches[].path` | `/` | `/` ile başlayan yol. |
 | `routes[].matches[].pathType` | `Prefix` | `Prefix` ya da `Exact`. |

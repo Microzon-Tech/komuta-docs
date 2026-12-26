@@ -34,6 +34,12 @@ Once enabled, the clusters that can reach it are listed; setting up the connecti
 
 ---
 
+## Static Outbound IP
+
+The **Static outbound IP** card on the **Network and ports** tab sends the service's outgoing requests from your organization's fixed address, so a bank or marketplace can allowlist that address. Turning the switch on or off redeploys the service. The same card lists the databases and other TCP destinations whose connections should leave from that address too. Setup and conditions are on the [Static Outbound IP](static-outbound-ip.md) page.
+
+---
+
 ## Access Protection
 
 The page's **Rules**, **People**, **Machines**, **Activity** and **Settings** tabs manage access protection: visitors can be asked to sign in with Komuta, access can be limited to specific IP addresses, specific paths can be protected further or closed, and webhooks and CI tools can be let in separately. Ports, the public URL and the private mesh are on the **Network** tab. See [Access Protection](service-access-protection.md) for details.
