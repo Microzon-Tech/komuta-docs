@@ -36,7 +36,7 @@ Once enabled, the clusters that can reach it are listed; setting up the connecti
 
 ## Static Outbound IP
 
-The **Static outbound IP** card on the **Network and ports** tab sends the service's outgoing requests from your organization's fixed address, so a bank or marketplace can allowlist that address. Turning the switch on or off redeploys the service. Setup and conditions are on the [Static Outbound IP](static-outbound-ip.md) page.
+The **Static outbound IP** card on the **Network and ports** tab sends the service's outgoing requests from your organization's fixed address, so a bank or marketplace can allowlist that address. Turning the switch on or off redeploys the service. The same card lists the databases and other TCP destinations whose connections should leave from that address too. Setup and conditions are on the [Static Outbound IP](static-outbound-ip.md) page.
 
 ---
 
