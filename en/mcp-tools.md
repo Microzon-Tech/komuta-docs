@@ -8,7 +8,7 @@ To set it up, visit: [https://www.komuta.io/docs/mcp/mcp-setup](https://www.komu
 
 ## How Many Tools Are There?
 
-Komuta MCP offers **328 tools**, all listed below by category.
+Komuta MCP offers **331 tools**, all listed below by category.
 
 Not all of these tools are used at once. The assistant first works out which task your request belongs to (`komuta_select_workflow`) and then proceeds only with that task's tools.
 
@@ -297,7 +297,7 @@ Details: [Static Outbound IP](static-outbound-ip.md).
 | `komuta_get_addon_connection_info` | Returns addon connection details. |
 | `komuta_list_addon_plans` | Lists managed addon plans. |
 
-## Addon Lifecycle Tools (46)
+## Addon Lifecycle Tools (49)
 
 The same operations for Postgres, DocumentDB, Valkey and RabbitMQ are done with separate tools.
 
@@ -318,8 +318,11 @@ The same operations for Postgres, DocumentDB, Valkey and RabbitMQ are done with 
 | `komuta_hard_suspend_postgres` | Stops Postgres entirely; its disk and backups are kept. |
 | `komuta_resume_postgres` | Resumes a suspended Postgres. |
 | `komuta_list_postgres_databases` | Lists a Postgres instance's databases with their sizes and connection shares. |
-| `komuta_copy_postgres_database` | Copies a database, from this or another Postgres instance, into a new database. |
-| `komuta_list_postgres_imports` | Lists the copies and dump imports into a Postgres instance. |
+| `komuta_copy_postgres_database` | Copies a database, from this or another Postgres instance, into a new database; can mask the copy's personal data and keep chosen accounts real. |
+| `komuta_scan_postgres_personal_data` | Finds the columns of a Postgres database that hold personal data, from a sample; shows no values. |
+| `komuta_preview_postgres_kept_accounts` | Counts the accounts and rows a masked copy would keep real, against the copy's limits; shows no values. |
+| `komuta_import_postgres_from_server` | Imports a database from a PostgreSQL server outside Komuta; the source's password passes through the conversation. |
+| `komuta_list_postgres_imports` | Lists the copies and imports into a Postgres instance. |
 | `komuta_get_postgres_import` | Shows a copy's or import's progress and its check report. |
 | `komuta_confirm_postgres_import` | Loads a checked copy or import that waits for confirmation. |
 | `komuta_cancel_postgres_import` | Stops a copy or import that hasn't finished. |
