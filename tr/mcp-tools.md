@@ -265,9 +265,9 @@ Yeni servisler Stack ile yayınlanır: repo kökündeki `komuta.yaml` doğrulan�
 
 | Tool | Açıklama |
 |---|---|
-| `komuta_get_static_egress` | Organizasyonun sabit çıkış IP'sinin ya da tek bir servisin anahtarının durumunu getirir: çıkış, adres, aylık ücret, kendi sunucunun bağlantısı ve kullanım. |
-| `komuta_set_static_egress` | Organizasyonun çıkışını değiştirir: Komuta adresine ya da kendi sunucuya geçer, çıkışı kapatır, adresi bırakır, kendi sunucu için kurulum komutu oluşturur ya da sunucunun bağlantısını keser. Onayınızla çalışır; ücret doğuran adımda önce ücreti gösterir. |
-| `komuta_set_service_static_egress` | Bir servisin anahtarını açar ya da kapatır, proxy parolasını yeniler. Her biri servisi yeniden dağıtır; onayınızla çalışır. |
+| `komuta_get_static_egress` | Organizasyonun sabit çıkış IP'sinin ya da tek bir servisin durumunu getirir: çıkış, adres, aylık ücret, ilk ve ikinci sunucunuzun bağlantısı ile ajan sürümü ve kullanım. Servis için: anahtarı, sabit adresten hangi çağrıların çıktığı, veritabanı ve diğer TCP hedefleri ve çıktığı sunucu. |
+| `komuta_set_static_egress` | Organizasyonun çıkışını değiştirir: Komuta adresine ya da kendi sunucuya geçer, çıkışı kapatır, adresi bırakır, ilk ya da ikinci sunucu için kurulum komutu oluşturur ya da birinin bağlantısını keser. Onayınızla çalışır; ücret doğuran adımda önce ücreti gösterir. |
+| `komuta_set_service_static_egress` | Bir servisi değiştirir: anahtarını açar ya da kapatır, sabit adresten hangi çağrıların çıkacağını seçer, veritabanı ve diğer TCP hedeflerini belirler, çıkacağı sunucuyu seçer, proxy parolasını yeniler ya da eskisini bitirir. Adımın servisi yeniden dağıtıp dağıtmayacağını önce söyler; onayınızla çalışır. |
 
 Ayrıntılar: [Sabit Çıkış IP'si](static-outbound-ip.md).
 

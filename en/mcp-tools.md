@@ -265,9 +265,9 @@ New services are published with a Stack: the `komuta.yaml` at the repo root is v
 
 | Tool | Description |
 |---|---|
-| `komuta_get_static_egress` | Returns the state of the organization's static outbound IP or of one service's switch: the exit, the address, the monthly fee, the own server's connection and the use. |
-| `komuta_set_static_egress` | Changes the organization's exit: moves to a Komuta address or to its own server, turns the exit off, releases the address, creates the install command for its own server or disconnects that server. Works with your approval; shows the fee first for a step that adds one. |
-| `komuta_set_service_static_egress` | Turns one service's switch on or off, or renews its proxy password. Each redeploys the service; works with your approval. |
+| `komuta_get_static_egress` | Returns the state of the organization's static outbound IP or of one service: the exit, the address, the monthly fee, the connection and agent version of your first and second server, and the use. For a service: its switch, which calls use the fixed address, its database and other TCP destinations, and the server it leaves from. |
+| `komuta_set_static_egress` | Changes the organization's exit: moves to a Komuta address or to its own server, turns the exit off, releases the address, creates the install command for its first or second server, or disconnects one of them. Works with your approval; shows the fee first for a step that adds one. |
+| `komuta_set_service_static_egress` | Changes one service: turns its switch on or off, chooses which calls use the fixed address, sets its database and other TCP destinations, chooses the server it leaves from, renews its proxy password or ends the old one. Says first whether the step redeploys the service; works with your approval. |
 
 Details: [Static Outbound IP](static-outbound-ip.md).
 
