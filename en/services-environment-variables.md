@@ -25,6 +25,14 @@ The **Build** type is needed for variables that are read during the build. When 
 
 ---
 
+## Variables Komuta Manages
+
+A variable shown in the list with the **Managed by Komuta** badge is written by Komuta itself. Today that is `KOMUTA_EGRESS_PROXY_URL`, written while the service's [static outbound IP](static-outbound-ip.md) switch is on. Its value is never shown; the variable cannot be edited, deleted or copied to another service, and it cannot be written through bulk import either. It goes away on its own when the switch is turned off.
+
+While the switch is on, Komuta also writes the proxy variables such as `HTTPS_PROXY`, `HTTP_PROXY` and `NO_PROXY`; variables you defined with the same names are not in force during that time.
+
+---
+
 ## Bulk Import
 
 To add many variables at once, paste the contents of your existing configuration file. Three formats are supported: `.env`, plain JSON, and nested appsettings JSON. The format is detected automatically from the pasted content.

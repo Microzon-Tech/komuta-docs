@@ -174,6 +174,7 @@ See [Access & Ports](services-ports.md) for port concepts.
 | Field | Default | Meaning |
 |---|---|---|
 | `public` | `false` | If `true`, the service gets a public address. Needed for access protection. |
+| `staticEgress` | — | If `true`, the service's outgoing requests leave from the organization's static outbound IP; `false` turns that off. If left out, the console's setting is kept. `true` needs the organization's exit to be chosen in the console, and the service to be on a paid plan and on Komuta's clusters; it can be written for jobs and cron jobs too. See [Static Outbound IP](static-outbound-ip.md). |
 | `routes[].host` | — | The route's domain. It must be a domain attached to **the same service** under `domains`; otherwise the step stops with `ROUTE_HOST_NOT_OWNED`. |
 | `routes[].matches[].path` | `/` | A path starting with `/`. |
 | `routes[].matches[].pathType` | `Prefix` | `Prefix` or `Exact`. |

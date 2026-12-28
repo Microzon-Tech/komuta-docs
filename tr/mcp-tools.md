@@ -8,7 +8,7 @@ Kurulum için: [https://www.komuta.io/docs/mcp/mcp-setup](https://www.komuta.io/
 
 ## Kaç Araç Var?
 
-Komuta MCP **328 araç** sunar; hepsi aşağıda kategori kategori listelenmiştir.
+Komuta MCP **331 araç** sunar; hepsi aşağıda kategori kategori listelenmiştir.
 
 Bu kadar aracın hepsi aynı anda kullanılmaz. Asistan önce isteğinizin hangi işe ait olduğunu belirler (`komuta_select_workflow`) ve yalnızca o işin araçlarıyla ilerler.
 
@@ -260,6 +260,16 @@ Yeni servisler Stack ile yayınlanır: repo kökündeki `komuta.yaml` doğrulan�
 | `komuta_set_organization_access_sharing` | Organizasyon dışına paylaşımı açar veya kapatır. |
 | `komuta_list_organization_access_identity_providers` | Organizasyonun kimlik sağlayıcılarını listeler. |
 | `komuta_get_access_identity_keys` | Uygulamanın ziyaretçi kimliğini doğrulamak için kullanacağı anahtarları getirir. |
+
+## Static Outbound IP Tools (3)
+
+| Tool | Açıklama |
+|---|---|
+| `komuta_get_static_egress` | Organizasyonun sabit çıkış IP'sinin ya da tek bir servisin durumunu getirir: çıkış, adres, aylık ücret, ilk ve ikinci sunucunuzun bağlantısı ile ajan sürümü ve kullanım. Servis için: anahtarı, sabit adresten hangi çağrıların çıktığı, veritabanı ve diğer TCP hedefleri ve çıktığı sunucu. |
+| `komuta_set_static_egress` | Organizasyonun çıkışını değiştirir: Komuta adresine ya da kendi sunucuya geçer, çıkışı kapatır, adresi bırakır, ilk ya da ikinci sunucu için kurulum komutu oluşturur ya da birinin bağlantısını keser. Onayınızla çalışır; ücret doğuran adımda önce ücreti gösterir. |
+| `komuta_set_service_static_egress` | Bir servisi değiştirir: anahtarını açar ya da kapatır, sabit adresten hangi çağrıların çıkacağını seçer, veritabanı ve diğer TCP hedeflerini belirler, çıkacağı sunucuyu seçer, proxy parolasını yeniler ya da eskisini bitirir. Adımın servisi yeniden dağıtıp dağıtmayacağını önce söyler; onayınızla çalışır. |
+
+Ayrıntılar: [Sabit Çıkış IP'si](static-outbound-ip.md).
 
 ## Job Tools (8)
 
